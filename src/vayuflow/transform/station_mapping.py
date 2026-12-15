@@ -134,3 +134,87 @@ def best_matches(left: list[Station], right: list[Station]) -> list[MatchCandida
             or MatchCandidate(ls, None, None, 0.0, Confidence.REVIEW, "no candidate within 5 km")
         )
     return out
+
+
+# ------------------------------------------------------------------ silver station_map
+ANCHOR_SOURCE = "cpcb"  # CPCB names are the canonical station identity
+STICKY = frozenset({"anchor", "high", "manual"})
+
+
+def station_slug(name: str) -> str:
+    """'Bandra Kurla Complex, Mumbai - MPCB' -> 'bandra-kurla-complex-mumbai-mpcb'.
+
+    Keeps the operator suffix: MPCB and IITM instruments at one site are separate series.
+    """
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+@dataclass(frozen=True)
+class MapRow:
+    source: str
+    source_station_id: str
+    station_key: str
+    source_name: str
+    lat: float | None
+    lon: float | None
+    operator: str | None
+    match_confidence: str
+    match_reason: str | None = None
+    candidate_station_key: str | None = None
+    distance_m: float | None = None
+    name_score: float | None = None
+
+
+def resolve_stations(observed: list[Station], existing: list[MapRow]) -> list[MapRow]:
+    """Assign a ``station_key`` to every observed (source, id).
+
+    - CPCB stations anchor the identity: key = slug of the CPCB name.
+    - Other sources merge into a CPCB key only on a HIGH match (< 300 m and names agree).
+      MEDIUM/REVIEW keep their own key and record the candidate for a human: a wrong merge
+      corrupts the fact table, a missed merge only leaves two series.
+    - Rows already 'anchor'/'high'/'manual' are never re-resolved; others are, so a station
+      matched before CPCB metadata arrived (CPCB down) gets upgraded later.
+
+    Returns the rows to upsert (new or changed); unchanged rows are omitted.
+    """
+    known = {(r.source, r.source_station_id): r for r in existing}
+    out: dict[tuple[str, str], MapRow] = {}
+
+    anchors: dict[str, MapRow] = {
+        r.source_station_id: r for r in existing if r.source == ANCHOR_SOURCE
+    }
+    for st in observed:
+        if st.source != ANCHOR_SOURCE or (st.source, st.source_id) in known:
+            continue
+        row = MapRow(st.source, st.source_id, station_slug(st.name), st.name, st.lat, st.lon,
+                     operator_of(st.name), "anchor", "cpcb is the canonical identity")  # fmt: skip
+        out[(st.source, st.source_id)] = anchors[st.source_id] = row
+
+    anchor_stations = [
+        Station(ANCHOR_SOURCE, a.source_station_id, a.source_name, a.lat, a.lon)
+        for a in anchors.values()
+    ]
+    pending = []
+    for st in {(s.source, s.source_id): s for s in observed}.values():
+        prev = known.get((st.source, st.source_id))
+        if st.source != ANCHOR_SOURCE and (prev is None or prev.match_confidence not in STICKY):
+            pending.append(st)
+    for cand in best_matches(pending, anchor_stations) if anchor_stations else []:
+        st, anchor = cand.left, cand.right
+        anchor_key = anchors[anchor.source_id].station_key if anchor else None
+        own_key = f"{st.source}-{station_slug(st.source_id)}"
+        merged = cand.confidence is Confidence.HIGH and anchor_key is not None
+        row = MapRow(
+            st.source, st.source_id, anchor_key if merged and anchor_key else own_key,
+            st.name, st.lat, st.lon, operator_of(st.name), cand.confidence.value, cand.reason,
+            None if merged else anchor_key, cand.distance_m, round(cand.name_score, 1),
+        )  # fmt: skip
+        out[(st.source, st.source_id)] = row
+    if not anchor_stations:
+        for st in pending:
+            out[(st.source, st.source_id)] = MapRow(
+                st.source, st.source_id, f"{st.source}-{station_slug(st.source_id)}", st.name,
+                st.lat, st.lon, operator_of(st.name), "review", "no cpcb stations known yet",
+            )  # fmt: skip
+
+    return [r for k, r in out.items() if known.get(k) != r]

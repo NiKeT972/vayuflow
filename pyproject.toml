@@ -23,10 +23,12 @@ dependencies = [
     "pyarrow>=15",
     "pymongo>=4.6",
     "psycopg[binary]>=3.1",
+    "pandas>=2.2",
 ]
 
 [project.optional-dependencies]
 # Added phase by phase so the core install stays small.
+spark = ["pyspark>=3.5,<4"]  # needs Java 17; the pandas engine runs without it
 dev = [
     "ruff>=0.6",
     "pre-commit>=3.7",
@@ -72,4 +74,5 @@ addopts = "-ra"
 markers = [
     "integration: needs Docker services (Postgres/Mongo)",
     "live: calls real external APIs",
+    "spark: needs PySpark + Java",
 ]

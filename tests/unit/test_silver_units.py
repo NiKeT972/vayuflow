@@ -1,0 +1,165 @@
+"""Phase 2 unit tests: row rules, series flags, station resolution."""
+
+import json
+from datetime import UTC, datetime, timedelta
+
+import pandas as pd
+import pytest
+
+from vayuflow.transform import conform as c
+from vayuflow.transform.flags import STUCK_MIN_HOURS, add_series_flags
+from vayuflow.transform.station_mapping import MapRow, Station, resolve_stations
+
+H0 = datetime(2026, 12, 15, 0, tzinfo=UTC)
+
+
+def cpcb(**kw):
+    base = {"station": "Colaba, Mumbai - MPCB", "last_update": "15-12-2026 10:00:00",
+            "latitude": "18.91", "longitude": "72.81", "pollutant_id": "PM2.5",
+            "min_value": "50", "max_value": "70", "avg_value": "61"}  # fmt: skip
+    return {**base, **kw}
+
+
+def oaq(value=40.0, units="µg/m³", name="pm25", pct=100, flagged=False):
+    return {"value": value, "parameter": {"name": name, "units": units},
+            "period": {"datetimeFrom": {"utc": "2026-12-15T04:00:00Z"}},
+            "flagInfo": {"hasFlags": flagged}, "coverage": {"percentComplete": pct}}  # fmt: skip
+
+
+class TestConform:
+    def test_cpcb_ist_period_end_to_utc_hour_start(self):
+        r = c.parse_cpcb(cpcb())
+        # 10:00 IST ends the 09:00-10:00 IST hour = 03:30-04:30 UTC -> floor 04:00, minus 1 h
+        assert r["observed_hour"] == datetime(2026, 12, 15, 3, tzinfo=UTC)
+        assert (r["pollutant"], r["value"], r["unit"], r["reasons"]) == ("pm25", 61.0, "ug/m3", [])
+
+    @pytest.mark.parametrize(
+        ("kw", "reason"),
+        [
+            ({"avg_value": "NA"}, "missing_value"),
+            ({"avg_value": "abc"}, "unparseable_value"),
+            ({"avg_value": "-3", "min_value": "-3"}, "negative_value"),
+            ({"avg_value": "5000", "max_value": "5000"}, "above_plausible_max"),
+            ({"pollutant_id": "BENZENE"}, "unknown_pollutant"),
+            ({"station": ""}, "missing_station"),
+            ({"last_update": "2026/12/15"}, "bad_timestamp"),
+        ],
+    )
+    def test_cpcb_hard_rules(self, kw, reason):
+        assert reason in c.parse_cpcb(cpcb(**kw))["reasons"]
+
+    def test_cpcb_ozone_alias_and_min_max_flag(self):
+        r = c.parse_cpcb(cpcb(pollutant_id="OZONE", avg_value="90"))
+        assert r["pollutant"] == "o3" and "avg_outside_min_max" in r["flags"]
+
+    def test_openaq_ppm_co_to_mg_m3_and_soft_flags(self):
+        r = c.parse_openaq_hour(oaq(1.0, "ppm", "co", pct=50, flagged=True), {"location_id": 7})
+        assert r["value"] == pytest.approx(28.010 / 24.45)
+        assert r["unit"] == "mg/m3" and r["source_station_id"] == "7"
+        assert set(r["flags"]) == {"low_coverage", "source_flagged"} and r["reasons"] == []
+
+    def test_openaq_ppb_no2_to_ug_m3(self):
+        r = c.parse_openaq_hour(oaq(100.0, "ppb", "no2"), {"location_id": 1})
+        assert r["value"] == pytest.approx(100 / 1000 * 46.0055 / 24.45 * 1000)
+
+    def test_openaq_ppm_pm_is_unknown_unit(self):
+        assert c.parse_openaq_hour(oaq(1.0, "ppm"), {"location_id": 1})["reasons"] == [
+            "unknown_unit"
+        ]
+
+    def test_open_meteo_range_and_partial(self):
+        r = c.parse_open_meteo(
+            {"time": "2026-12-15T04:00", "temperature_2m": 99, "relative_humidity_2m": 60},
+            {"latitude": 19.076, "longitude": 72.8777},
+        )
+        assert r["observed_hour"] == datetime(2026, 12, 15, 4, tzinfo=UTC)
+        assert r["reasons"] == ["temperature_c_out_of_range"]
+        assert r["location_key"] == "om:19.076,72.8777"
+
+    def test_parse_is_total(self):
+        assert c.parse_bronze_record("cpcb", "record", "{bad json", None)["reasons"] == [
+            "unparseable_payload"
+        ]
+        assert c.parse_bronze_record("x", "y", json.dumps({}), None)["reasons"] == [
+            "unsupported_entity"
+        ]
+
+
+def series(values, start=H0, skip=()):
+    rows = [
+        {"station_key": "s1", "pollutant": "pm25", "source": "cpcb",
+         "observed_hour": start + timedelta(hours=i), "value": v, "flags": []}
+        for i, v in enumerate(values) if i not in skip
+    ]  # fmt: skip
+    return pd.DataFrame(rows)
+
+
+class TestFlags:
+    def test_stuck_after_n_identical_hours(self):
+        out = add_series_flags(series([10, *[33.0] * STUCK_MIN_HOURS, 12]))
+        assert [("stuck" in f) for f in out["flags"]] == [False, *[True] * STUCK_MIN_HOURS, False]
+
+    def test_gap_breaks_stuck_run(self):
+        out = add_series_flags(series([33.0] * (STUCK_MIN_HOURS + 1), skip={3}))
+        assert not any("stuck" in f for f in out["flags"])
+
+    def test_stuck_run_straddling_history(self):
+        hist = series([33.0] * 4).drop(columns="flags")
+        batch = series([33.0, 33.0, 40.0], start=H0 + timedelta(hours=4))
+        out = add_series_flags(batch, hist)
+        assert [("stuck" in f) for f in out["flags"]] == [True, True, False]
+
+    def test_spike_vs_rolling_median(self):
+        out = add_series_flags(series([20, 22, 21, 19, 20, 23, 21, 300, 25]))
+        assert [("spike" in f) for f in out["flags"]] == [False] * 7 + [True, False]
+
+    def test_small_absolute_jump_is_not_spike(self):
+        out = add_series_flags(series([2, 2.5, 2, 3, 2, 2.2, 2, 11]))
+        assert not any("spike" in f for f in out["flags"])
+
+
+def st(source, sid, name, lat, lon):
+    return Station(source, sid, name, lat, lon)
+
+
+class TestResolveStations:
+    def test_anchor_and_high_merge(self):
+        rows = resolve_stations(
+            [st("cpcb", "Colaba, Mumbai - MPCB", "Colaba, Mumbai - MPCB", 18.910, 72.814),
+             st("openaq", "101", "Colaba, Mumbai - MPCB", 18.9102, 72.8142)],
+            [],
+        )  # fmt: skip
+        by = {(r.source, r.source_station_id): r for r in rows}
+        assert by[("cpcb", "Colaba, Mumbai - MPCB")].station_key == "colaba-mumbai-mpcb"
+        assert by[("openaq", "101")].station_key == "colaba-mumbai-mpcb"
+        assert by[("openaq", "101")].match_confidence == "high"
+
+    def test_weak_match_keeps_own_key_with_candidate(self):
+        rows = resolve_stations(
+            [st("cpcb", "Colaba, Mumbai - MPCB", "Colaba, Mumbai - MPCB", 18.910, 72.814),
+             st("openaq", "9", "Worli, Mumbai - MPCB", 18.915, 72.814)],
+            [],
+        )  # fmt: skip
+        o = next(r for r in rows if r.source == "openaq")
+        assert o.station_key == "openaq-9" and o.match_confidence == "review"
+        assert o.candidate_station_key == "colaba-mumbai-mpcb"
+
+    def test_upgrade_when_cpcb_arrives_later_and_sticky_after(self):
+        first = resolve_stations([st("openaq", "101", "Colaba, Mumbai - MPCB", 18.9102, 72.8142)],
+                                 [])  # fmt: skip
+        assert first[0].station_key == "openaq-101"
+        cp = st("cpcb", "Colaba, Mumbai - MPCB", "Colaba, Mumbai - MPCB", 18.910, 72.814)
+        second = resolve_stations([cp, st("openaq", "101", "Colaba, Mumbai - MPCB", 18.9102,
+                                          72.8142)], first)  # fmt: skip
+        known = first + second
+        upgraded = next(r for r in second if r.source == "openaq")
+        assert upgraded.station_key == "colaba-mumbai-mpcb"
+        # nothing changes on the next run: unchanged rows aren't re-emitted
+        latest = {(r.source, r.source_station_id): r for r in known}
+        assert resolve_stations([cp], list(latest.values())) == []
+
+    def test_manual_row_is_never_overridden(self):
+        manual = MapRow("openaq", "101", "my-key", "X", 18.9, 72.8, None, "manual")
+        cp = st("cpcb", "Colaba, Mumbai - MPCB", "Colaba, Mumbai - MPCB", 18.9, 72.8)
+        rows = resolve_stations([cp, st("openaq", "101", "X", 18.9, 72.8)], [manual])
+        assert all(r.source != "openaq" for r in rows)

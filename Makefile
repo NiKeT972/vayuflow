@@ -5,7 +5,7 @@ PY := .venv/Scripts/python
 endif
 VF := $(PY) -m vayuflow.cli
 
-.PHONY: install up down migrate ingest probe lint fmt test test-unit
+.PHONY: install up down migrate ingest silver probe lint fmt test test-unit
 
 install:
 	$(PY) -m pip install -e ".[dev]"
@@ -23,6 +23,10 @@ migrate:
 
 ingest:
 	$(VF) ingest $(if $(HOUR),--hour $(HOUR)) $(if $(SOURCES),--sources $(SOURCES))
+
+# START/END are target hours (UTC, inclusive); ENGINE=spark to use PySpark
+silver:
+	$(VF) silver $(if $(START),--start $(START)) $(if $(END),--end $(END)) $(if $(ENGINE),--engine $(ENGINE))
 
 probe:
 	$(PY) scripts/probe_sources.py

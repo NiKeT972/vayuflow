@@ -31,6 +31,9 @@ BRONZE_SCHEMA = pa.schema(
         pa.field("_ingested_at", pa.timestamp("us", tz="UTC"), nullable=False),
         pa.field("_record_index", pa.int32(), nullable=False),
         pa.field("payload", pa.string(), nullable=False),  # one raw record, as JSON
+        # request params (secrets already removed). OpenAQ hour records don't carry their
+        # location id; it lives in the request, so silver needs it.
+        pa.field("_params", pa.string(), nullable=True),
     ]
 )
 
@@ -57,6 +60,7 @@ class LakeWriter:
                 "_ingested_at": [ingested_at] * n,
                 "_record_index": list(range(n)),
                 "payload": [canonical_json(r) for r in page.records],
+                "_params": [canonical_json(page.params)] * n,
             },
             schema=BRONZE_SCHEMA,
         )

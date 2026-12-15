@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     openaq_active_within_hours: int = 48  # skip sensors silent for longer than this
     open_meteo_lookback_hours: int = 3
 
+    # silver
+    silver_engine: str = "pandas"  # pandas | spark (falls back to pandas if Spark is missing)
+
     # alerts
     telegram_bot_token: SecretStr | None = None
     telegram_chat_id: str | None = None

@@ -2,6 +2,7 @@
 
 vayuflow db migrate
 vayuflow ingest [--hour 2026-12-15T06:00Z] [--sources cpcb,openaq,open_meteo]
+vayuflow silver [--start 2026-12-15T00:00Z] [--end 2026-12-15T06:00Z] [--engine pandas|spark]
 """
 
 from __future__ import annotations
@@ -62,6 +63,25 @@ def cmd_ingest(args: argparse.Namespace) -> int:
     return {"success": 0, "partial": 0}.get(result.status, 1)
 
 
+def cmd_silver(args: argparse.Namespace) -> int:
+    from datetime import timedelta
+
+    from vayuflow.storage import postgres
+    from vayuflow.transform.base import get_engine
+    from vayuflow.transform.silver_job import run_silver
+
+    s = get_settings()
+    end = _parse_hour(args.end) + timedelta(hours=1)  # --end is inclusive; default = now
+    start = _parse_hour(args.start) if args.start else end - timedelta(hours=3)
+    names = [x.strip() for x in args.sources.split(",")] if args.sources else None
+    with postgres.connect(s.postgres_dsn) as conn:
+        result = run_silver(
+            conn=conn, lake_root=s.lake_root, start=start, end=end,
+            engine=get_engine(args.engine or s.silver_engine), sources=names,
+        )  # fmt: skip
+    return 0 if result.status == "success" else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="vayuflow")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -76,6 +96,13 @@ def main(argv: list[str] | None = None) -> int:
     ing.add_argument("--hour", help="logical UTC hour (ISO 8601); default = current hour")
     ing.add_argument("--sources", help="comma list; default all with keys configured")
     ing.set_defaults(func=cmd_ingest)
+
+    sil = sub.add_parser("silver", help="bronze -> silver for a window of target hours")
+    sil.add_argument("--start", help="first target hour, UTC (default: end - 3 h)")
+    sil.add_argument("--end", help="last target hour, inclusive, UTC (default: current hour)")
+    sil.add_argument("--engine", choices=["pandas", "spark"], help="default: SILVER_ENGINE")
+    sil.add_argument("--sources", help="comma list; default all")
+    sil.set_defaults(func=cmd_silver)
 
     args = ap.parse_args(argv)
     s = get_settings()
