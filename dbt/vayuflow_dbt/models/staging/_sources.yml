@@ -1,0 +1,18 @@
+version: 2
+sources:
+  - name: silver
+    schema: silver
+    description: Cleaned, conformed readings loaded by the Python silver job (Phase 2).
+    tables:
+      - name: readings_hourly
+        description: station x pollutant x observed hour x source, canonical units, soft flags.
+        loaded_at_field: observed_hour
+        freshness:  # spec: latest reading < 3 h old
+          warn_after: {count: 3, period: hour}
+          error_after: {count: 6, period: hour}
+      - name: weather_hourly
+        loaded_at_field: observed_hour
+        freshness:
+          warn_after: {count: 3, period: hour}
+      - name: station_map
+        description: Cross-source station identity (source, source_station_id) -> station_key.

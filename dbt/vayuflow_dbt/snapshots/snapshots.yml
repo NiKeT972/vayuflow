@@ -1,0 +1,10 @@
+version: 2
+snapshots:
+  - name: snap_station
+    description: SCD Type 2 history of station attributes (name, area, location, operator).
+    relation: ref('int_stations')
+    config:
+      unique_key: station_key
+      strategy: check
+      check_cols: [station_name, area, lat, lon, operator]
+      hard_deletes: invalidate

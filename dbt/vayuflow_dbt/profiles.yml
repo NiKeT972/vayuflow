@@ -1,0 +1,13 @@
+# Credentials come from the environment; `vayuflow dbt ...` fills them from .env.
+vayuflow:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'localhost') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | int }}"
+      user: "{{ env_var('POSTGRES_USER', 'vayuflow') }}"
+      password: "{{ env_var('DBT_ENV_SECRET_POSTGRES_PASSWORD', '') }}"
+      dbname: "{{ env_var('POSTGRES_DB', 'vayuflow') }}"
+      schema: marts
+      threads: 4

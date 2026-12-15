@@ -1,0 +1,102 @@
+version: 2
+models:
+  - name: dim_station
+    description: SCD Type 2 station dimension (one row per station version).
+    columns:
+      - name: station_sk
+        description: Surrogate key, md5(station_key | valid_from of the version).
+        data_tests: [unique, not_null]
+      - name: station_key
+        data_tests: [not_null]
+  - name: dim_station_source
+    description: Bridge from each source's station id to station_key, with match evidence.
+    data_tests:
+      - unique_combination: {arguments: {columns: [source, source_station_id]}}
+    columns:
+      - name: station_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_station'), field: station_key}}
+      - name: match_confidence
+        data_tests:
+          - accepted_values: {arguments: {values: [anchor, high, medium, review, manual]}}
+  - name: dim_pollutant
+    columns:
+      - name: pollutant
+        data_tests: [unique, not_null]
+  - name: dim_time
+    columns:
+      - name: time_key
+        data_tests: [unique, not_null]
+  - name: fact_readings_hourly
+    description: Grain station x pollutant x hour x source. Natural-key unique index.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [station_key, pollutant, observed_hour, source]}
+    columns:
+      - name: station_sk
+        description: Station version valid at observed_hour (SCD2 point-in-time join).
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_station'), field: station_sk}}
+      - name: pollutant
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_pollutant'), field: pollutant}}
+      - name: source
+        data_tests:
+          - accepted_values: {arguments: {values: [cpcb, openaq]}}
+      - name: value
+        data_tests:
+          - not_null
+          - value_in_range: {arguments: {min_value: 0, max_value: 2000}}
+  - name: fact_weather_hourly
+    data_tests:
+      - unique_combination: {arguments: {columns: [location_key, observed_hour]}}
+    columns:
+      - name: relative_humidity_pct
+        data_tests:
+          - value_in_range: {arguments: {min_value: 0, max_value: 100}}
+  - name: agg_station_aqi_daily
+    description: Daily CPCB AQI per station; null aqi when the minimum-data rules fail.
+    data_tests:
+      - unique_combination: {arguments: {columns: [station_key, aqi_date]}}
+    columns:
+      - name: aqi
+        data_tests:
+          - value_in_range: {arguments: {min_value: 0, max_value: 500}}
+      - name: aqi_category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Good, Satisfactory, Moderate, Poor, Very Poor, Severe]
+      - name: prominent_pollutant
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_pollutant'), field: pollutant}}
+  - name: agg_city_aqi_hourly
+    columns:
+      - name: observed_hour
+        data_tests: [unique, not_null]
+  - name: mv_status_latest_aqi
+    description: Materialized view behind the status page.
+    columns:
+      - name: station_key
+        data_tests: [unique]
+
+unit_tests:
+  - name: daily_aqi_needs_three_pollutants_and_pm
+    model: agg_station_aqi_daily
+    given:
+      - input: ref('int_station_subindex_daily')
+        rows:
+          - {station_key: a, pollutant: pm25, aqi_date: 2026-12-15, sub_index: 75}
+          - {station_key: a, pollutant: pm10, aqi_date: 2026-12-15, sub_index: 100}
+          - {station_key: a, pollutant: no2, aqi_date: 2026-12-15, sub_index: 50}
+          - {station_key: b, pollutant: no2, aqi_date: 2026-12-15, sub_index: 120}
+          - {station_key: b, pollutant: so2, aqi_date: 2026-12-15, sub_index: 40}
+          - {station_key: b, pollutant: co, aqi_date: 2026-12-15, sub_index: 60}
+          - {station_key: c, pollutant: pm25, aqi_date: 2026-12-15, sub_index: 80}
+          - {station_key: c, pollutant: pm10, aqi_date: 2026-12-15, sub_index: 90}
+    expect:
+      rows:
+        - {station_key: a, aqi: 100, aqi_category: Satisfactory, prominent_pollutant: pm10, pollutants_available: 3, is_valid: true}
+        - {station_key: b, aqi: null, aqi_category: null, prominent_pollutant: null, pollutants_available: 3, is_valid: false}
+        - {station_key: c, aqi: null, aqi_category: null, prominent_pollutant: null, pollutants_available: 2, is_valid: false}

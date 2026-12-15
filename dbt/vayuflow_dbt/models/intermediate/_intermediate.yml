@@ -1,0 +1,80 @@
+version: 2
+models:
+  - name: int_stations
+    columns:
+      - name: station_key
+        data_tests: [unique, not_null]
+  - name: int_readings_preferred
+    data_tests:
+      - unique_combination: {arguments: {columns: [station_key, pollutant, observed_hour]}}
+  - name: int_station_pollutant_daily
+    data_tests:
+      - unique_combination: {arguments: {columns: [station_key, pollutant, aqi_date]}}
+  - name: int_station_subindex_daily
+    columns:
+      - name: sub_index
+        data_tests:
+          - value_in_range: {arguments: {min_value: 0, max_value: 500}}
+  - name: int_station_aqi_hourly
+    data_tests:
+      - unique_combination: {arguments: {columns: [station_key, observed_hour]}}
+    columns:
+      - name: aqi
+        data_tests:
+          - not_null
+          - value_in_range: {arguments: {min_value: 0, max_value: 500}}
+
+unit_tests:
+  - name: daily_rules_16_hours_and_8h_max
+    description: >
+      24 h pollutants need 16 hours in the IST day; CO/O3 take the max 8-hour running mean.
+      2026-12-14T19:00Z is 00:30 IST on 2026-12-15.
+    model: int_station_pollutant_daily
+    given:
+      - input: ref('int_readings_preferred')
+        format: sql
+        rows: |
+          select 'a'::text as station_key, 'pm25'::text as pollutant, ts as observed_hour,
+                 'cpcb'::text as source, 40.0::double precision as value
+          from generate_series(timestamptz '2026-12-14 19:00+00', timestamptz '2026-12-15 10:00+00',
+                               interval '1 hour') as ts
+          union all
+          select 'b', 'pm25', ts, 'cpcb', 40.0
+          from generate_series(timestamptz '2026-12-14 19:00+00', timestamptz '2026-12-15 09:00+00',
+                               interval '1 hour') as ts
+          union all
+          select 'c', 'o3', ts, 'cpcb',
+                 case when ts < timestamptz '2026-12-15 03:00+00' then 40.0 else 120.0 end
+          from generate_series(timestamptz '2026-12-14 19:00+00', timestamptz '2026-12-15 10:00+00',
+                               interval '1 hour') as ts
+    expect:
+      rows:
+        - {station_key: a, pollutant: pm25, aqi_date: 2026-12-15, concentration: 40.0, hours_with_data: 16, meets_min_data: true}
+        - {station_key: b, pollutant: pm25, aqi_date: 2026-12-15, concentration: 40.0, hours_with_data: 15, meets_min_data: false}
+        - {station_key: c, pollutant: o3, aqi_date: 2026-12-15, concentration: 120.0, hours_with_data: 16, meets_min_data: true}
+
+  - name: sub_index_from_cpcb_breakpoints
+    description: Known CPCB examples, a band boundary, the 500 cap, and the min-data rule.
+    model: int_station_subindex_daily
+    given:
+      - input: ref('int_station_pollutant_daily')
+        rows:
+          - {station_key: a, pollutant: pm25, aqi_date: 2026-12-15, concentration: 45, hours_with_data: 24, meets_min_data: true}
+          - {station_key: a, pollutant: pm10, aqi_date: 2026-12-15, concentration: 100, hours_with_data: 24, meets_min_data: true}
+          - {station_key: a, pollutant: co, aqi_date: 2026-12-15, concentration: 1.5, hours_with_data: 24, meets_min_data: true}
+          - {station_key: a, pollutant: pm25, aqi_date: 2026-12-16, concentration: 900, hours_with_data: 24, meets_min_data: true}
+          - {station_key: b, pollutant: pm25, aqi_date: 2026-12-15, concentration: 45, hours_with_data: 10, meets_min_data: false}
+      - input: ref('cpcb_aqi_breakpoints')
+        rows:
+          - {pollutant: pm25, category: Satisfactory, conc_lo: 30, conc_hi: 60, aqi_lo: 50, aqi_hi: 100}
+          - {pollutant: pm25, category: Severe, conc_lo: 250, conc_hi: 380, aqi_lo: 400, aqi_hi: 500}
+          - {pollutant: pm10, category: Satisfactory, conc_lo: 50, conc_hi: 100, aqi_lo: 50, aqi_hi: 100}
+          - {pollutant: pm10, category: Moderate, conc_lo: 100, conc_hi: 250, aqi_lo: 100, aqi_hi: 200}
+          - {pollutant: co, category: Satisfactory, conc_lo: 1, conc_hi: 2, aqi_lo: 50, aqi_hi: 100}
+    expect:
+      rows:
+        - {station_key: a, pollutant: pm25, aqi_date: 2026-12-15, sub_index: 75}
+        - {station_key: a, pollutant: pm10, aqi_date: 2026-12-15, sub_index: 100}
+        - {station_key: a, pollutant: co, aqi_date: 2026-12-15, sub_index: 75}
+        - {station_key: a, pollutant: pm25, aqi_date: 2026-12-16, sub_index: 500}
+        - {station_key: b, pollutant: pm25, aqi_date: 2026-12-15, sub_index: null}

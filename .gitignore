@@ -35,3 +35,4 @@ node_modules/
 .idea/
 .DS_Store
 Thumbs.db
+dbt/vayuflow_dbt/.user.yml

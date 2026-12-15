@@ -1,0 +1,20 @@
+version: 2
+seeds:
+  - name: pollutants
+    description: The seven pollutants in CPCB's National AQI, canonical units and averaging rule.
+    config:
+      column_types: {averaging_hours: int}
+    columns:
+      - name: pollutant
+        data_tests: [unique, not_null]
+  - name: cpcb_aqi_breakpoints
+    description: >
+      CPCB National AQI breakpoints (2014), written as continuous bands (each band starts
+      where the previous ends) so no concentration falls in a gap. The Severe band's upper
+      concentration is a convention for capping the sub-index at 500; CPCB leaves it open.
+    config:
+      column_types: {conc_lo: numeric, conc_hi: numeric, aqi_lo: int, aqi_hi: int}
+    columns:
+      - name: pollutant
+        data_tests:
+          - relationships: {arguments: {to: ref('pollutants'), field: pollutant}}

@@ -35,7 +35,10 @@ def pg_server(tmp_path_factory):
 @pytest.fixture()
 def pg(pg_server):
     with postgres.connect(pg_server.get_uri()) as conn:
-        conn.execute("DROP SCHEMA IF EXISTS ops, bronze_meta, silver, marts CASCADE")
+        conn.execute(
+            "DROP SCHEMA IF EXISTS ops, bronze_meta, silver, marts, staging, intermediate, "
+            "snapshots CASCADE"
+        )
         postgres.migrate(conn)
         yield conn
 

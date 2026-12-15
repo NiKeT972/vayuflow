@@ -1,0 +1,8 @@
+pollutant,display_name,unit,averaging_hours,aqi_method
+pm25,PM2.5,ug/m3,24,24h mean
+pm10,PM10,ug/m3,24,24h mean
+no2,NO2,ug/m3,24,24h mean
+so2,SO2,ug/m3,24,24h mean
+nh3,NH3,ug/m3,24,24h mean
+co,CO,mg/m3,8,max 8h mean
+o3,O3,ug/m3,8,max 8h mean

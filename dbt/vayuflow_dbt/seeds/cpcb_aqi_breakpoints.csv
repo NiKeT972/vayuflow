@@ -1,0 +1,43 @@
+pollutant,category,conc_lo,conc_hi,aqi_lo,aqi_hi
+pm25,Good,0,30,0,50
+pm25,Satisfactory,30,60,50,100
+pm25,Moderate,60,90,100,200
+pm25,Poor,90,120,200,300
+pm25,Very Poor,120,250,300,400
+pm25,Severe,250,380,400,500
+pm10,Good,0,50,0,50
+pm10,Satisfactory,50,100,50,100
+pm10,Moderate,100,250,100,200
+pm10,Poor,250,350,200,300
+pm10,Very Poor,350,430,300,400
+pm10,Severe,430,600,400,500
+no2,Good,0,40,0,50
+no2,Satisfactory,40,80,50,100
+no2,Moderate,80,180,100,200
+no2,Poor,180,280,200,300
+no2,Very Poor,280,400,300,400
+no2,Severe,400,800,400,500
+so2,Good,0,40,0,50
+so2,Satisfactory,40,80,50,100
+so2,Moderate,80,380,100,200
+so2,Poor,380,800,200,300
+so2,Very Poor,800,1600,300,400
+so2,Severe,1600,2400,400,500
+nh3,Good,0,200,0,50
+nh3,Satisfactory,200,400,50,100
+nh3,Moderate,400,800,100,200
+nh3,Poor,800,1200,200,300
+nh3,Very Poor,1200,1800,300,400
+nh3,Severe,1800,2400,400,500
+co,Good,0,1,0,50
+co,Satisfactory,1,2,50,100
+co,Moderate,2,10,100,200
+co,Poor,10,17,200,300
+co,Very Poor,17,34,300,400
+co,Severe,34,50,400,500
+o3,Good,0,50,0,50
+o3,Satisfactory,50,100,50,100
+o3,Moderate,100,168,100,200
+o3,Poor,168,208,200,300
+o3,Very Poor,208,748,300,400
+o3,Severe,748,1000,400,500

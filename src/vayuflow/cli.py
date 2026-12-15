@@ -2,6 +2,7 @@
 
 vayuflow db migrate
 vayuflow ingest [--hour 2026-12-15T06:00Z] [--sources cpcb,openaq,open_meteo]
+vayuflow dbt build [any dbt args]   (credentials from .env)
 vayuflow silver [--start 2026-12-15T00:00Z] [--end 2026-12-15T06:00Z] [--engine pandas|spark]
 """
 
@@ -82,6 +83,15 @@ def cmd_silver(args: argparse.Namespace) -> int:
     return 0 if result.status == "success" else 1
 
 
+def cmd_dbt(args: argparse.Namespace) -> int:
+    from vayuflow.transform.dbt_runner import dbt_env, run_dbt
+
+    s = get_settings()
+    env = dbt_env(s.postgres_host, s.postgres_port, s.postgres_user,
+                  s.postgres_password.get_secret_value(), s.postgres_db)  # fmt: skip
+    return 0 if run_dbt(args.dbt_args or ["build"], env) else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="vayuflow")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -103,6 +113,10 @@ def main(argv: list[str] | None = None) -> int:
     sil.add_argument("--engine", choices=["pandas", "spark"], help="default: SILVER_ENGINE")
     sil.add_argument("--sources", help="comma list; default all")
     sil.set_defaults(func=cmd_silver)
+
+    dbt = sub.add_parser("dbt", help="run dbt with credentials from .env (default: build)")
+    dbt.add_argument("dbt_args", nargs=argparse.REMAINDER)
+    dbt.set_defaults(func=cmd_dbt)
 
     args = ap.parse_args(argv)
     s = get_settings()

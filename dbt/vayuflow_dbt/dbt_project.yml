@@ -1,0 +1,47 @@
+name: vayuflow_dbt
+version: "1.0.0"
+config-version: 2
+profile: vayuflow
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: target
+clean-targets: [target, logs]
+
+vars:
+  # CPCB National AQI minimum-data rules
+  aqi_min_hours_daily: 16      # hours with data needed for a valid daily value
+  aqi_min_hours_8h: 6          # hours needed in an 8-hour window for CO/O3
+  aqi_min_pollutants: 3        # sub-indices needed for an AQI, one of them PM2.5 or PM10
+  # An AQI "day" is a calendar day in IST. IST is a fixed UTC+05:30 with no DST, so a fixed
+  # offset is exact and works on Postgres builds without the IANA tz database.
+  ist_offset: "5 hours 30 minutes"
+  # readings with these silver flags are kept in facts but excluded from AQI
+  aqi_excluded_flags: ["stuck", "low_coverage", "source_flagged"]
+
+models:
+  vayuflow_dbt:
+    +persist_docs: {relation: true, columns: true}
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  vayuflow_dbt:
+    +schema: marts
+
+snapshots:
+  vayuflow_dbt:
+    +schema: snapshots
+
+flags:
+  send_anonymous_usage_stats: false

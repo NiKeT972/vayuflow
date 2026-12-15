@@ -132,7 +132,7 @@ def upsert_station_map(conn: psycopg.Connection[Any], rows: list[MapRow]) -> int
             vals,
         )
         rekeyed += conn.execute(
-            """UPDATE silver.readings_hourly SET station_key = %s
+            """UPDATE silver.readings_hourly SET station_key = %s, loaded_at = now()
                 WHERE source = %s AND source_station_id = %s AND station_key <> %s""",
             (r.station_key, r.source, r.source_station_id, r.station_key),
         ).rowcount

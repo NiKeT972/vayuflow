@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: stg_silver__readings
+    description: Silver readings plus is_valid_for_aqi (false when an excluded soft flag is set).
+    columns:
+      - name: pollutant
+        data_tests:
+          - accepted_values: {arguments: {values: [pm25, pm10, no2, so2, co, o3, nh3]}}
+      - name: value
+        data_tests:
+          - value_in_range: {arguments: {min_value: 0}}
+  - name: stg_silver__weather
+  - name: stg_silver__station_map
+    columns:
+      - name: station_key
+        data_tests: [not_null]
