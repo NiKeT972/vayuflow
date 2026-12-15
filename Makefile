@@ -1,0 +1,42 @@
+# Thin wrapper over the `vayuflow` CLI. On Windows without make, run the CLI lines directly.
+PY ?= .venv/bin/python
+ifeq ($(OS),Windows_NT)
+PY := .venv/Scripts/python
+endif
+VF := $(PY) -m vayuflow.cli
+
+.PHONY: install up down migrate ingest probe lint fmt test test-unit
+
+install:
+	$(PY) -m pip install -e ".[dev]"
+	$(PY) -m pre_commit install
+
+up:
+	docker compose up -d --wait
+	$(VF) db migrate
+
+down:
+	docker compose down
+
+migrate:
+	$(VF) db migrate
+
+ingest:
+	$(VF) ingest $(if $(HOUR),--hour $(HOUR)) $(if $(SOURCES),--sources $(SOURCES))
+
+probe:
+	$(PY) scripts/probe_sources.py
+
+lint:
+	$(PY) -m ruff check .
+	$(PY) -m ruff format --check .
+
+fmt:
+	$(PY) -m ruff check --fix .
+	$(PY) -m ruff format .
+
+test:
+	$(PY) -m pytest
+
+test-unit:
+	$(PY) -m pytest tests/unit

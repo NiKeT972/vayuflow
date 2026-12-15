@@ -1,0 +1,37 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# data (lake + checkpoints are runtime artefacts)
+data/lake/
+data/checkpoints/
+docs/probe_raw/
+
+# dbt
+dbt/vayuflow_dbt/target/
+dbt/vayuflow_dbt/dbt_packages/
+dbt/vayuflow_dbt/logs/
+
+# node / vercel
+node_modules/
+.next/
+.vercel/
+
+# editors / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,115 @@
+{
+  "probed_at_utc": "2026-12-15T01:26:47.219459+00:00",
+  "aoi": {
+    "lat": 19.076,
+    "lon": 72.8777,
+    "radius_m": 25000,
+    "cpcb_cities": [
+      "Mumbai"
+    ]
+  },
+  "cpcb": {
+    "source": "cpcb_datagov",
+    "resource_id": "3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69",
+    "status": "skipped",
+    "reason": "DATA_GOV_IN_API_KEY not set"
+  },
+  "openaq": {
+    "source": "openaq_v3",
+    "status": "skipped",
+    "reason": "OPENAQ_API_KEY not set"
+  },
+  "open_meteo": {
+    "source": "open_meteo",
+    "status": "ok",
+    "http_status": 200,
+    "latency_ms": 616,
+    "grid_point": {
+      "lat": 19.086115,
+      "lon": 72.85291,
+      "elevation": 6.0
+    },
+    "units": {
+      "time": "iso8601",
+      "temperature_2m": "\u00b0C",
+      "relative_humidity_2m": "%",
+      "wind_speed_10m": "km/h",
+      "wind_direction_10m": "\u00b0",
+      "precipitation": "mm",
+      "boundary_layer_height": "m"
+    },
+    "payload_shape": {
+      "latitude": "float",
+      "longitude": "float",
+      "generationtime_ms": "float",
+      "utc_offset_seconds": "int",
+      "timezone": "str",
+      "timezone_abbreviation": "str",
+      "elevation": "float",
+      "hourly_units": {
+        "time": "str",
+        "temperature_2m": "str",
+        "relative_humidity_2m": "str",
+        "wind_speed_10m": "str",
+        "wind_direction_10m": "str",
+        "precipitation": "str",
+        "boundary_layer_height": "str"
+      }
+    },
+    "hours_returned": 72,
+    "current_hour_present": true,
+    "null_counts_forecast": {
+      "temperature_2m": 0,
+      "relative_humidity_2m": 0,
+      "wind_speed_10m": 0,
+      "wind_direction_10m": 0,
+      "precipitation": 0,
+      "boundary_layer_height": 0
+    },
+    "archive_checks": [
+      {
+        "label": "one_year_ago",
+        "date": "2025-12-15",
+        "http_status": 200,
+        "hours": 24,
+        "null_counts": {
+          "temperature_2m": 0,
+          "relative_humidity_2m": 0,
+          "wind_speed_10m": 0,
+          "wind_direction_10m": 0,
+          "precipitation": 0,
+          "boundary_layer_height": 0
+        }
+      },
+      {
+        "label": "three_days_ago",
+        "date": "2026-12-12",
+        "http_status": 200,
+        "hours": 24,
+        "null_counts": {
+          "temperature_2m": 0,
+          "relative_humidity_2m": 0,
+          "wind_speed_10m": 0,
+          "wind_direction_10m": 0,
+          "precipitation": 0,
+          "boundary_layer_height": 0
+        }
+      },
+      {
+        "label": "eight_days_ago",
+        "date": "2026-12-07",
+        "http_status": 200,
+        "hours": 24,
+        "null_counts": {
+          "temperature_2m": 0,
+          "relative_humidity_2m": 0,
+          "wind_speed_10m": 0,
+          "wind_direction_10m": 0,
+          "precipitation": 0,
+          "boundary_layer_height": 0
+        }
+      }
+    ]
+  },
+  "mapping": []
+}

@@ -1,0 +1,98 @@
+"""Typed settings loaded from the environment / .env.
+
+Secrets are ``SecretStr`` so they never show up in reprs or logs by accident.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # sources
+    data_gov_in_api_key: SecretStr | None = None
+    data_gov_in_resource_id: str = "3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69"
+    openaq_api_key: SecretStr | None = None
+
+    # area of interest
+    aoi_lat: float = 19.0760
+    aoi_lon: float = 72.8777
+    aoi_radius_m: int = Field(default=25_000, le=25_000)  # OpenAQ hard cap
+    cpcb_cities: str = "Mumbai"
+
+    # storage
+    postgres_host: str = "localhost"
+    postgres_port: int = 5432
+    postgres_db: str = "vayuflow"
+    postgres_user: str = "vayuflow"
+    postgres_password: SecretStr = SecretStr("change-me")
+    mongo_uri: SecretStr = SecretStr("mongodb://localhost:27017")
+    mongo_db: str = "vayuflow"
+    lake_root: str = "data/lake"
+
+    # ingestion behaviour
+    openaq_lookback_hours: int = 3  # re-pull recent hours to catch late-arriving data
+    openaq_active_within_hours: int = 48  # skip sensors silent for longer than this
+    open_meteo_lookback_hours: int = 3
+
+    # alerts
+    telegram_bot_token: SecretStr | None = None
+    telegram_chat_id: str | None = None
+
+    # runtime
+    log_level: str = "INFO"
+    use_os_truststore: bool = True
+
+    @field_validator(
+        "data_gov_in_api_key",
+        "openaq_api_key",
+        "telegram_bot_token",
+        "telegram_chat_id",
+        mode="before",
+    )
+    @classmethod
+    def _blank_is_unset(cls, v: object) -> object:
+        # `KEY=` in .env yields "" - treat as not configured so the source is skipped.
+        return None if isinstance(v, str) and not v.strip() else v
+
+    @property
+    def postgres_dsn(self) -> str:
+        return (
+            f"host={self.postgres_host} port={self.postgres_port} dbname={self.postgres_db} "
+            f"user={self.postgres_user} password={self.postgres_password.get_secret_value()}"
+        )
+
+    @property
+    def cpcb_city_list(self) -> list[str]:
+        return [c.strip() for c in self.cpcb_cities.split(",") if c.strip()]
+
+    def secret_values(self) -> list[str]:
+        """All configured secret strings, used by the log redactor."""
+        out: list[str] = []
+        for value in (
+            self.data_gov_in_api_key,
+            self.openaq_api_key,
+            self.telegram_bot_token,
+            self.postgres_password,
+        ):
+            if value is not None and len(value.get_secret_value()) >= 6:
+                out.append(value.get_secret_value())
+        return out
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    settings = Settings()
+    if settings.use_os_truststore:
+        # Windows antivirus (e.g. Avast HTTPS scanning) re-signs TLS with a root CA that
+        # lives only in the OS store; certifi doesn't know it. truststore makes Python's
+        # ssl module verify against the OS store instead.
+        import truststore
+
+        truststore.inject_into_ssl()
+    return settings

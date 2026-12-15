@@ -1,0 +1,77 @@
+# VayuFlow local stack.
+#   core (default):      postgres, mongo, prefect-server       ~2.5 GB RAM cap
+#   --profile streaming: kafka (Phase 7)
+#   --profile spark:     spark  (Phase 7)
+# Memory limits keep the whole stack well under 8 GB on a 16 GB laptop.
+
+name: vayuflow
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *restart
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vayuflow}
+      POSTGRES_USER: ${POSTGRES_USER:-vayuflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - work_mem=16MB
+      - -c
+      - max_connections=50
+      - -c
+      - log_min_duration_statement=1000   # slow-query log for Phase 5
+    ports: ["${POSTGRES_PORT:-5432}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # First-boot only. `vayuflow db migrate` re-applies (idempotent) on every start.
+      - ./sql/ddl:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits: { memory: 1g }
+
+  mongo:
+    <<: *restart
+    image: mongo:7
+    command: ["--wiredTigerCacheSizeGB", "0.5"]
+    ports: ["27017:27017"]
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    deploy:
+      resources:
+        limits: { memory: 1g }
+
+  prefect-server:
+    <<: *restart
+    image: prefecthq/prefect:3-python3.11
+    command: ["prefect", "server", "start", "--host", "0.0.0.0"]
+    environment:
+      PREFECT_UI_API_URL: http://localhost:4200/api
+      PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+    ports: ["4200:4200"]
+    volumes:
+      - prefectdata:/root/.prefect   # SQLite metadata DB; keeps the warehouse Postgres clean
+    deploy:
+      resources:
+        limits: { memory: 512m }
+
+volumes:
+  pgdata:
+  mongodata:
+  prefectdata:
