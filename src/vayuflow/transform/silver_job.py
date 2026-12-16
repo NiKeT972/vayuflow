@@ -21,6 +21,8 @@ import psycopg
 
 from vayuflow.ingest.registry import ALL_SOURCES
 from vayuflow.logs import get_logger
+from vayuflow.quality.checks import CheckResult, record_result
+from vayuflow.quality.schemas import validate_batch
 from vayuflow.storage import silver as store
 from vayuflow.storage.postgres import OpsStore
 from vayuflow.transform.base import SilverEngine
@@ -74,6 +76,13 @@ def run_silver(
             set(pd.concat([out.readings["request_key"], out.weather["request_key"],
                            out.quarantine["request_key"]]).dropna())
         )  # fmt: skip
+        problems = validate_batch(out.readings, out.weather)
+        record_result(conn, run_id, CheckResult(
+            "silver_batch_schema", "silver.readings_hourly", "critical", not problems,
+            float(len(problems)), 0.0, details={"problems": problems[:50]},
+        ))  # fmt: skip
+        if problems:
+            raise ValueError(f"silver batch failed its schema: {'; '.join(problems[:5])}")
         if not all(balanced.values()):
             # Rows went missing inside the job: load nothing, keep the evidence, fail the run.
             store.record_reconciliation(conn, run_id, start, end, out.counts, balanced)

@@ -26,6 +26,8 @@ dependencies = [
     "pandas>=2.2",
     "dbt-core>=1.10,<1.11",
     "dbt-postgres>=1.9,<1.11",
+    "prefect>=3.1,<4",
+    "pandera>=0.22",
 ]
 
 [project.optional-dependencies]
@@ -68,6 +70,8 @@ ignore = ["S101"]  # assert is fine in tests
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "T20"]
+# DQ SQL is assembled from module constants and a whitelisted source name, never user input
+"src/vayuflow/quality/checks.py" = ["S608"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

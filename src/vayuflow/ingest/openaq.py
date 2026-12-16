@@ -127,7 +127,14 @@ class OpenAQSource:
                     "page": page_no,
                 }
                 path = f"/sensors/{sensor_id}/hours"
-                r = self._get(client, path, params)
+                try:
+                    r = self._get(client, path, params)
+                except SourceError as exc:  # 5xx/429 after retries: skip this sensor only
+                    failures += 1
+                    requests += exc.requests
+                    log.warning("openaq.sensor_failed", sensor_id=sensor_id,
+                                status=exc.http_status)  # fmt: skip
+                    break
                 requests += r.attempts
                 latencies.append(r.latency_ms)
                 if r.status_code != 200 or not isinstance(r.data, dict):

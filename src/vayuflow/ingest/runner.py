@@ -62,19 +62,34 @@ def run_ingest(
     lake: LakeWriter,
     ops: OpsStore,
     flow: str = "ingest",
+    window: tuple[datetime, datetime] | None = None,
 ) -> IngestResult:
+    """Land ``target_hour`` (or, for backfills, ``window`` labelled as target_hour) in bronze.
+
+    With ``window``, sources fetch the whole [start, end) through ``fetch_range``; a source
+    without history (CPCB's snapshot feed) is skipped, not failed.
+    """
     hour = floor_hour(target_hour)
-    run_id = ops.start_run(
-        flow, {"target_hour": hour.isoformat(), "sources": [s.name for s in sources]}
-    )
+    params: dict[str, Any] = {"target_hour": hour.isoformat(), "sources": [s.name for s in sources]}
+    if window is not None:
+        params["window"] = [window[0].isoformat(), window[1].isoformat()]
+    run_id = ops.start_run(flow, params)
     log.info("ingest.start", run_id=run_id, target_hour=hour.isoformat())
     metrics: dict[str, Any] = {"ingest": {}}
     failed: list[str] = []
 
     try:
         for src in sources:
+            fetch_range = getattr(src, "fetch_range", None)
+            if window is not None and fetch_range is None:
+                metrics["ingest"][src.name] = {"ok": True, "skipped": "no history API"}
+                log.info("ingest.source_skipped_no_history", source=src.name)
+                continue
             try:
-                outcome = src.fetch(client, hour)
+                if window is not None:
+                    outcome = fetch_range(client, window[0], window[1], target_hour=hour)
+                else:
+                    outcome = src.fetch(client, hour)
             except (SourceError, httpx.HTTPError) as exc:
                 failed.append(src.name)
                 status = getattr(exc, "http_status", None)

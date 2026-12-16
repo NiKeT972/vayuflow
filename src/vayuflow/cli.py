@@ -2,6 +2,9 @@
 
 vayuflow db migrate
 vayuflow ingest [--hour 2026-12-15T06:00Z] [--sources cpcb,openaq,open_meteo]
+vayuflow run hourly|daily [--hour ...]       (Prefect flow, one run now)
+vayuflow backfill --start 2026-11-01 --end 2026-11-30 [--chunk-hours 24]
+vayuflow serve                               (schedules: hourly, daily; backfill on demand)
 vayuflow dbt build [any dbt args]   (credentials from .env)
 vayuflow silver [--start 2026-12-15T00:00Z] [--end 2026-12-15T06:00Z] [--engine pandas|spark]
 """
@@ -92,6 +95,49 @@ def cmd_dbt(args: argparse.Namespace) -> int:
     return 0 if run_dbt(args.dbt_args or ["build"], env) else 1
 
 
+def _prefect_env() -> None:
+    import os
+
+    url = get_settings().prefect_api_url
+    if url and "PREFECT_API_URL" not in os.environ:
+        os.environ["PREFECT_API_URL"] = url
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    _prefect_env()
+    from vayuflow.flows import prefect_flows as pf
+
+    names = [x.strip() for x in args.sources.split(",")] if args.sources else None
+    if args.flow == "hourly":
+        status = pf.hourly_pipeline(target_hour=args.hour, sources=names)
+        return 0 if status in ("success", "partial") else 1
+    pf.daily_rollup()
+    return 0
+
+
+def cmd_backfill(args: argparse.Namespace) -> int:
+    _prefect_env()
+    from vayuflow.flows import prefect_flows as pf
+
+    names = [x.strip() for x in args.sources.split(",")] if args.sources else None
+    end = _parse_hour(args.end)
+    if len(args.end) == 10:  # a bare date means "through the end of that day"
+        from datetime import timedelta
+
+        end += timedelta(days=1)
+    pf.backfill(start=_parse_hour(args.start).isoformat(), end=end.isoformat(),
+                chunk_hours=args.chunk_hours, sources=names)  # fmt: skip
+    return 0
+
+
+def cmd_serve(_: argparse.Namespace) -> int:
+    _prefect_env()
+    from vayuflow.flows.prefect_flows import serve
+
+    serve()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="vayuflow")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -113,6 +159,23 @@ def main(argv: list[str] | None = None) -> int:
     sil.add_argument("--engine", choices=["pandas", "spark"], help="default: SILVER_ENGINE")
     sil.add_argument("--sources", help="comma list; default all")
     sil.set_defaults(func=cmd_silver)
+
+    run = sub.add_parser("run", help="run a Prefect flow once, now")
+    run.add_argument("flow", choices=["hourly", "daily"])
+    run.add_argument("--hour", help="hourly: logical UTC hour; default current hour")
+    run.add_argument("--sources", help="comma list; default all configured")
+    run.set_defaults(func=cmd_run)
+
+    bf = sub.add_parser("backfill", help="reprocess a date range from source history")
+    bf.add_argument("--start", required=True, help="UTC date or hour, e.g. 2026-11-01")
+    bf.add_argument("--end", required=True, help="UTC date (inclusive) or hour (exclusive)")
+    bf.add_argument("--chunk-hours", type=int, default=24)
+    bf.add_argument("--sources", help="default: openaq,open_meteo")
+    bf.set_defaults(func=cmd_backfill)
+
+    sub.add_parser("serve", help="serve Prefect deployments with schedules").set_defaults(
+        func=cmd_serve
+    )
 
     dbt = sub.add_parser("dbt", help="run dbt with credentials from .env (default: build)")
     dbt.add_argument("dbt_args", nargs=argparse.REMAINDER)

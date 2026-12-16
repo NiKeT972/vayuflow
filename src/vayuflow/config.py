@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     # silver
     silver_engine: str = "pandas"  # pandas | spark (falls back to pandas if Spark is missing)
 
+    # orchestration (Prefect reads PREFECT_API_URL; the CLI passes this through)
+    prefect_api_url: str | None = "http://localhost:4200/api"
+
     # alerts
     telegram_bot_token: SecretStr | None = None
     telegram_chat_id: str | None = None

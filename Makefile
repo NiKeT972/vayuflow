@@ -5,7 +5,7 @@ PY := .venv/Scripts/python
 endif
 VF := $(PY) -m vayuflow.cli
 
-.PHONY: install up down migrate ingest silver dbt dbt-docs probe lint fmt test test-unit
+.PHONY: install up down migrate ingest silver dbt dbt-docs run-hourly run-daily backfill serve probe lint fmt test test-unit
 
 install:
 	$(PY) -m pip install -e ".[dev]"
@@ -34,6 +34,19 @@ dbt:
 
 dbt-docs:
 	$(VF) dbt docs generate
+
+run-hourly:
+	$(VF) run hourly $(if $(HOUR),--hour $(HOUR))
+
+run-daily:
+	$(VF) run daily
+
+# make backfill START=2026-11-01 END=2026-11-30   (END inclusive; resumable)
+backfill:
+	$(VF) backfill --start $(START) --end $(END) $(if $(CHUNK),--chunk-hours $(CHUNK))
+
+serve:
+	$(VF) serve
 
 probe:
 	$(PY) scripts/probe_sources.py

@@ -15,6 +15,7 @@ from tenacity import (
     wait_exponential_jitter,
 )
 
+from vayuflow.ingest.base import SourceError
 from vayuflow.ingest.ratelimit import RateLimiter
 from vayuflow.logs import get_logger
 
@@ -84,9 +85,8 @@ def get_json(
         if limiter:
             limiter.update(resp.status_code, resp.headers)
         if resp.status_code == 429 or resp.status_code >= 500:
-            log.warning(
-                "http.retryable", url=str(resp.url), status=resp.status_code, attempt=attempts
-            )
+            # base URL only: query strings can carry API keys (data.gov.in's api-key)
+            log.warning("http.retryable", url=url, status=resp.status_code, attempt=attempts)
             raise RetryableStatusError(resp.status_code)
         try:
             data: Any = resp.json()
@@ -96,5 +96,11 @@ def get_json(
 
     try:
         return _do()
+    except RetryableStatusError as e:  # retries exhausted: the source is down, not the run
+        raise SourceError(
+            f"{url} still returning HTTP {e.status_code} after {attempts} attempts",
+            http_status=e.status_code,
+            requests=attempts,
+        ) from e
     except RetryError as e:  # pragma: no cover - reraise=True makes this rare
         raise e.last_attempt.exception() from e  # type: ignore[misc]
