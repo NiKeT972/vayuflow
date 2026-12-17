@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass
-from datetime import UTC, datetime
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 
 from rapidfuzz import fuzz
@@ -79,6 +79,10 @@ class MatchCandidate:
     reason: str
 
 
+EXACT_NAME_RADIUS_M = 2_000
+RETIRED_AFTER = timedelta(days=7)  # a holder silent this much longer than its rival yields
+
+
 def classify(distance_m: float | None, name_score: float) -> tuple[Confidence, str]:
     if distance_m is None:
         if name_score >= 90:
@@ -86,6 +90,10 @@ def classify(distance_m: float | None, name_score: float) -> tuple[Confidence, s
         return Confidence.REVIEW, "no coordinates"
     if distance_m < 300 and name_score >= 70:
         return Confidence.HIGH, "within 300 m, names agree"
+    if distance_m < EXACT_NAME_RADIUS_M and name_score >= 99.5:
+        # CPCB station names are unique and carry the operator ("... - IITM"); providers
+        # sometimes publish coordinates ~1 km off (BKC IITM: 19.0535 vs 19.0627).
+        return Confidence.HIGH, "identical name, coordinates < 2 km apart"
     if distance_m < 300:
         return Confidence.MEDIUM, "within 300 m, names differ"
     if distance_m < 1000 and name_score >= 85:
@@ -140,6 +148,13 @@ def best_matches(left: list[Station], right: list[Station]) -> list[MatchCandida
             or MatchCandidate(ls, None, None, 0.0, Confidence.REVIEW, "no candidate within 5 km")
         )
     return out
+
+
+def _retired(holder_seen: datetime | None, rival_seen: datetime | None) -> bool:
+    """True when the current holder has gone quiet and the rival is clearly the live feed."""
+    if rival_seen is None or holder_seen is None:  # unknown: never take a station on a guess
+        return False
+    return rival_seen - holder_seen > RETIRED_AFTER
 
 
 def _seen(st: Station) -> datetime:
@@ -215,6 +230,7 @@ def resolve_stations(observed: list[Station], existing: list[MapRow]) -> list[Ma
         for r in existing
         if r.source != ANCHOR_SOURCE and r.match_confidence in STICKY
     }
+    seen = {(s.source, s.source_id): s.last_seen for s in observed}
     pending = []
     for st in {(s.source, s.source_id): s for s in observed}.values():
         prev = known.get((st.source, st.source_id))
@@ -228,8 +244,19 @@ def resolve_stations(observed: list[Station], existing: list[MapRow]) -> list[Ma
         confidence, reason = cand.confidence.value, cand.reason
         holder = claimed.get((st.source, anchor_key)) if anchor_key else None
         if merged and holder not in (None, st.source_id):
-            merged = False
-            confidence, reason = "review", f"{anchor_key} already mapped to {st.source} {holder}"
+            held = known[(st.source, holder)]
+            if _retired(seen.get((st.source, holder)), st.last_seen):
+                # the holder is a dead feed and this one is live: hand the station over
+                out[(st.source, holder)] = replace(
+                    held, station_key=f"{st.source}-{station_slug(holder)}",
+                    match_confidence="review", candidate_station_key=anchor_key,
+                    match_reason=f"superseded by live {st.source} {st.source_id}",
+                )  # fmt: skip
+                claimed[(st.source, anchor_key)] = st.source_id
+            else:
+                merged = False
+                confidence = "review"
+                reason = f"{anchor_key} already mapped to {st.source} {holder}"
         row = MapRow(
             st.source, st.source_id, anchor_key if merged and anchor_key else own_key,
             st.name, st.lat, st.lon, operator_of(st.name), confidence, reason,

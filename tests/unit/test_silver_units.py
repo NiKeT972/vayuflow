@@ -175,6 +175,24 @@ class TestResolveStations:
         assert o.station_key == "openaq-11604" and o.match_confidence == "review"
         assert "already mapped to openaq 3409329" in o.match_reason
 
+    def test_live_feed_takes_over_from_dead_holder_with_shifted_coordinates(self):
+        # BKC IITM on real data: the dead feed (exact CPCB coordinates) grabbed the station
+        # first; the live feed sits ~1 km away under the identical name and must replace it.
+        from datetime import UTC, datetime
+
+        name = "Bandra Kurla Complex, Mumbai - IITM"
+        cp = st("cpcb", name, name, 19.053536, 72.84643)
+        dead = st("openaq", "11602", name, 19.053536, 72.84643, datetime(2024, 3, 1, tzinfo=UTC))
+        live = st("openaq", "3409328", name, 19.0627, 72.84614, datetime(2026, 12, 17, tzinfo=UTC))
+        first = resolve_stations([cp, dead], [])
+        assert next(r for r in first if r.source_station_id == "11602").station_key == (
+            "bandra-kurla-complex-mumbai-iitm")  # fmt: skip
+        second = {r.source_station_id: r for r in resolve_stations([cp, dead, live], first)}
+        assert second["3409328"].station_key == "bandra-kurla-complex-mumbai-iitm"
+        assert second["3409328"].match_reason == "identical name, coordinates < 2 km apart"
+        assert second["11602"].station_key == "openaq-11602"
+        assert second["11602"].match_reason == "superseded by live openaq 3409328"
+
     def test_weak_match_keeps_own_key_with_candidate(self):
         rows = resolve_stations(
             [st("cpcb", "Colaba, Mumbai - MPCB", "Colaba, Mumbai - MPCB", 18.910, 72.814),
