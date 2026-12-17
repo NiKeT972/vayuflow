@@ -3,7 +3,7 @@
 vayuflow db migrate
 vayuflow ingest [--hour 2026-12-15T06:00Z] [--sources cpcb,openaq,open_meteo]
 vayuflow run hourly|daily [--hour ...]       (Prefect flow, one run now)
-vayuflow backfill --start 2026-11-01 --end 2026-11-30 [--chunk-hours 24]
+vayuflow backfill --start 2026-11-01 --end 2026-11-30 [--chunk-hours 720]
 vayuflow serve                               (schedules: hourly, daily; backfill on demand)
 vayuflow dbt build [any dbt args]   (credentials from .env)
 vayuflow silver [--start 2026-12-15T00:00Z] [--end 2026-12-15T06:00Z] [--engine pandas|spark]
@@ -169,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
     bf = sub.add_parser("backfill", help="reprocess a date range from source history")
     bf.add_argument("--start", required=True, help="UTC date or hour, e.g. 2026-11-01")
     bf.add_argument("--end", required=True, help="UTC date (inclusive) or hour (exclusive)")
-    bf.add_argument("--chunk-hours", type=int, default=24)
+    bf.add_argument("--chunk-hours", type=int, default=720)  # 30 d: 1 OpenAQ page per sensor
     bf.add_argument("--sources", help="default: openaq,open_meteo")
     bf.set_defaults(func=cmd_backfill)
 

@@ -261,7 +261,7 @@ def run_backfill(
     start: datetime,
     end: datetime,
     *,
-    chunk_hours: int = 24,
+    chunk_hours: int = 720,
     sources: list[str] | None = None,
     steps: Steps | None = None,
     build_marts: bool = True,

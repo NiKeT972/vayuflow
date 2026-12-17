@@ -10,7 +10,13 @@ from __future__ import annotations
 import pandas as pd
 import pandera.pandas as pa
 
-from vayuflow.transform.conform import CANONICAL_UNIT, MAX_PLAUSIBLE, POLLUTANTS
+from vayuflow.transform.conform import (
+    CANONICAL_UNIT,
+    CPCB_UNIT,
+    MAX_PLAUSIBLE,
+    POLLUTANTS,
+    SUBINDEX_MAX,
+)  # fmt: skip
 
 
 def _utc_hour(s: pd.Series) -> bool:
@@ -18,11 +24,16 @@ def _utc_hour(s: pd.Series) -> bool:
     return bool(ts.notna().all() and (ts == ts.dt.floor("h")).all())
 
 
+_is_index = lambda df: df["source"] == "cpcb"  # noqa: E731 - CPCB rows are sub-indices
 _max_ok = pa.Check(
-    lambda df: df["value"] <= df["pollutant"].map(MAX_PLAUSIBLE), name="value_le_plausible_max"
+    lambda df: (
+        df["value"] <= df["pollutant"].map(MAX_PLAUSIBLE).where(~_is_index(df), SUBINDEX_MAX)
+    ),
+    name="value_le_plausible_max",
 )
 _unit_ok = pa.Check(
-    lambda df: df["unit"] == df["pollutant"].map(CANONICAL_UNIT), name="canonical_unit"
+    lambda df: df["unit"] == df["pollutant"].map(CANONICAL_UNIT).where(~_is_index(df), CPCB_UNIT),
+    name="canonical_unit_or_cpcb_subindex",
 )
 
 SILVER_READINGS = pa.DataFrameSchema(

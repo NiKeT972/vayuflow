@@ -62,7 +62,7 @@ def daily_rollup() -> dict[str, Any]:
 
 
 @flow(name="backfill", retries=2, retry_delay_seconds=60)
-def backfill(start: str, end: str, chunk_hours: int = 24,
+def backfill(start: str, end: str, chunk_hours: int = 720,
              sources: list[str] | None = None) -> dict[str, Any]:  # fmt: skip
     s, e = _parse(start), _parse(end)
     assert s is not None and e is not None

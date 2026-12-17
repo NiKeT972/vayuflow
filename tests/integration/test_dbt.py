@@ -30,18 +30,23 @@ def seed_silver(pg):
                   ('cpcb', 'Powai, Mumbai - MPCB', 'powai-mumbai-mpcb',
                    'Powai, Mumbai - MPCB', 19.137, 72.915, 'MPCB', 'anchor'),
                   ('openaq', '101', 'colaba-mumbai-mpcb', 'Colaba, Mumbai - MPCB',
-                   18.9102, 72.8142, 'MPCB', 'high')"""
+                   18.9102, 72.8142, 'MPCB', 'high'),
+                  ('openaq', '102', 'powai-mumbai-mpcb', 'Powai, Mumbai - MPCB',
+                   19.137, 72.915, 'MPCB', 'high')"""
     )
-    # Colaba: PM2.5 45 (SI 75), PM10 100 (SI 100), NO2 40 (SI 50) -> AQI 100, prominent PM10.
-    # OpenAQ mirror reports PM2.5 50 for the same hours: kept in the fact, not used for AQI.
-    # Powai: only PM2.5 + PM10 -> fewer than 3 pollutants -> no AQI.
+    # Concentrations come from OpenAQ. Colaba: PM2.5 45 (SI 75), PM10 100 (SI 100), NO2 40
+    # (SI 50) -> AQI 100, prominent PM10. CPCB publishes those same sub-indices (its feed is
+    # sub-indices, not concentrations): kept in the fact, never fed to the AQI maths, and
+    # cross-checked against ours. Powai: only PM2.5 + PM10 -> fewer than 3 pollutants -> no AQI.
     for key, src, sid, pol, unit, val in [
-        ("colaba-mumbai-mpcb", "cpcb", "Colaba, Mumbai - MPCB", "pm25", "ug/m3", 45),
-        ("colaba-mumbai-mpcb", "cpcb", "Colaba, Mumbai - MPCB", "pm10", "ug/m3", 100),
-        ("colaba-mumbai-mpcb", "cpcb", "Colaba, Mumbai - MPCB", "no2", "ug/m3", 40),
-        ("colaba-mumbai-mpcb", "openaq", "101", "pm25", "ug/m3", 50),
-        ("powai-mumbai-mpcb", "cpcb", "Powai, Mumbai - MPCB", "pm25", "ug/m3", 70),
-        ("powai-mumbai-mpcb", "cpcb", "Powai, Mumbai - MPCB", "pm10", "ug/m3", 120),
+        ("colaba-mumbai-mpcb", "openaq", "101", "pm25", "ug/m3", 45),
+        ("colaba-mumbai-mpcb", "openaq", "101", "pm10", "ug/m3", 100),
+        ("colaba-mumbai-mpcb", "openaq", "101", "no2", "ug/m3", 40),
+        ("colaba-mumbai-mpcb", "cpcb", "Colaba, Mumbai - MPCB", "pm25", "aqi_subindex", 75),
+        ("colaba-mumbai-mpcb", "cpcb", "Colaba, Mumbai - MPCB", "pm10", "aqi_subindex", 100),
+        ("colaba-mumbai-mpcb", "cpcb", "Colaba, Mumbai - MPCB", "no2", "aqi_subindex", 50),
+        ("powai-mumbai-mpcb", "openaq", "102", "pm25", "ug/m3", 70),
+        ("powai-mumbai-mpcb", "openaq", "102", "pm10", "ug/m3", 120),
     ]:
         pg.execute(
             f"""INSERT INTO silver.readings_hourly
@@ -91,7 +96,12 @@ def test_dbt_build_aqi_idempotent_and_docs(pg, dbt):
     # every source kept in the fact; each row joined to its station version
     assert pg.execute(
         "SELECT count(*), count(station_sk) FROM marts.fact_readings_hourly"
-    ).fetchone() == (6 * 24, 6 * 24)
+    ).fetchone() == (8 * 24, 8 * 24)
+    # our AQI agrees with CPCB's published AQI wherever both exist
+    assert pg.execute(
+        "SELECT count(*), max(abs_diff) FROM marts.fact_aqi_crosscheck WHERE observed_hour >="
+        " (SELECT min(observed_hour) FROM marts.fact_readings_hourly) + interval '23 hours'"
+    ).fetchone() == (1, 0)
     latest = pg.execute(
         "SELECT station_key, aqi FROM marts.mv_status_latest_aqi ORDER BY 1"
     ).fetchall()

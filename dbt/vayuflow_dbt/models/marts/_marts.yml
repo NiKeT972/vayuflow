@@ -81,6 +81,18 @@ models:
       - name: station_key
         data_tests: [unique]
 
+  - name: fact_aqi_crosscheck
+    description: >
+      Our hourly AQI (OpenAQ concentrations + CPCB rules) next to the AQI CPCB publishes
+      for the same station-hour. Validates the AQI pipeline end to end.
+    data_tests:
+      - unique_combination: {arguments: {columns: [station_key, observed_hour]}}
+    columns:
+      - name: published_aqi
+        data_tests:
+          - not_null
+          - value_in_range: {arguments: {min_value: 0, max_value: 500}}
+
 unit_tests:
   - name: daily_aqi_needs_three_pollutants_and_pm
     model: agg_station_aqi_daily

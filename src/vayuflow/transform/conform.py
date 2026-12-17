@@ -59,8 +59,17 @@ OPEN_METEO_FIELDS = {
 }
 
 # CPCB's last_update is the END of the averaging hour, in IST ("15-12-2026 10:00:00" covers
-# 09:00-10:00 IST). Assumption to confirm against OpenAQ's period.datetimeFrom once keys exist.
+# 09:00-10:00 IST).
 CPCB_TIMESTAMP_IS_PERIOD_END = True
+
+# data.gov.in's "Real time AQI" feed publishes per-pollutant AQI SUB-INDICES, not
+# concentrations: avg_value is the sub-index of the trailing 24 h mean (8 h for CO/O3), and
+# min/max are the day's lowest/highest. Verified 2026-12-17 against OpenAQ's hourly
+# concentrations for the same stations (Colaba PM2.5: 36.2 ug/m3 24 h mean -> sub-index 60;
+# CPCB avg_value 60). So CPCB rows carry this unit, never feed our AQI maths, and serve as
+# the regulator's published figure to cross-check our computed AQI against.
+CPCB_UNIT = "aqi_subindex"
+SUBINDEX_MAX = 500.0
 OPENAQ_MIN_COVERAGE_PCT = 75.0  # CPCB's own minimum-data rule is 75% of the hour
 
 # Every field an engine may see. Spark needs one fixed schema; pandas just uses the keys.
@@ -70,6 +79,7 @@ PARSED_FIELDS: tuple[str, ...] = (
     "pollutant", "observed_hour", "value", "unit", "raw_value", "raw_unit",
     "location_key", *WEATHER_RANGES,
     "flags", "reasons",
+    "last_seen",  # reference rows: when the source last heard from this station
 )  # fmt: skip
 
 
@@ -132,7 +142,7 @@ def _check_value(row: dict[str, Any]) -> None:
         return
     if v < 0:
         row["reasons"].append("negative_value")
-    elif v > MAX_PLAUSIBLE[pol]:
+    elif v > (SUBINDEX_MAX if row["unit"] == CPCB_UNIT else MAX_PLAUSIBLE[pol]):
         row["reasons"].append("above_plausible_max")
 
 
@@ -166,7 +176,7 @@ def parse_cpcb(rec: dict[str, Any]) -> dict[str, Any]:
     if value is None and raw_v not in (None, "", "NA", "na", "None"):
         row["reasons"].append("unparseable_value")
     if row["pollutant"] is not None and value is not None:
-        row["unit"] = CANONICAL_UNIT[row["pollutant"]]  # CPCB publishes in canonical units
+        row["unit"] = CPCB_UNIT  # a sub-index, not a concentration (see CPCB_UNIT)
         row["value"] = value
         lo, hi = to_float(rec.get("min_value")), to_float(rec.get("max_value"))
         if lo is not None and hi is not None and not lo <= value <= hi:
@@ -222,8 +232,16 @@ def parse_openaq_location(rec: dict[str, Any]) -> dict[str, Any]:
         lat=to_float(coords.get("latitude")),
         lon=to_float(coords.get("longitude")),
         operator=(rec.get("owner") or {}).get("name"),
+        last_seen=_utc((rec.get("datetimeLast") or {}).get("utc")),
     )
     return row
+
+
+def _utc(raw: Any) -> datetime | None:
+    try:
+        return datetime.fromisoformat(str(raw).replace("Z", "+00:00")) if raw else None
+    except ValueError:
+        return None
 
 
 def parse_open_meteo(rec: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:

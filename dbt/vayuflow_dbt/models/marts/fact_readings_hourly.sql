@@ -28,6 +28,7 @@ select
     r.source_station_id,
     r.value,
     r.unit,
+    r.measure,
     r.flags,
     r.is_valid_for_aqi,
     r.ingested_at,

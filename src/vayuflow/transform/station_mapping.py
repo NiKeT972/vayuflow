@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from enum import StrEnum
 
 from rapidfuzz import fuzz
@@ -65,6 +66,7 @@ class Station:
     name: str
     lat: float | None
     lon: float | None
+    last_seen: datetime | None = None  # None = unknown (CPCB) or never
 
 
 @dataclass(frozen=True)
@@ -96,9 +98,12 @@ def best_matches(left: list[Station], right: list[Station]) -> list[MatchCandida
 
     Score: name similarity minus a distance penalty (1 point per 20 m, capped), so a
     same-named station 50 m away beats a differently named one 10 m away.
-    A right-hand station is used at most once (greedy by score).
+    A right-hand station is used at most once (greedy by score). On equal scores the
+    station heard from most recently wins: OpenAQ often lists one instrument twice (a
+    retired feed and its live replacement, same name and coordinates), and only the live
+    one should take the CPCB identity.
     """
-    scored: list[tuple[float, int, int, float | None, float]] = []
+    scored: list[tuple[float, datetime, int, int, float | None, float]] = []
     for i, ls in enumerate(left):
         for j, rs in enumerate(right):
             dist = (
@@ -113,13 +118,14 @@ def best_matches(left: list[Station], right: list[Station]) -> list[MatchCandida
             lo, ro = operator_of(ls.name), operator_of(rs.name)
             if lo and ro and lo != ro:  # MPCB vs IITM at one site are separate instruments
                 penalty += 30.0
-            scored.append((ns - penalty, i, j, dist, ns))
+            recency = max(_seen(ls), _seen(rs))
+            scored.append((ns - penalty, recency, i, j, dist, ns))
 
-    scored.sort(key=lambda t: t[0], reverse=True)
+    scored.sort(key=lambda t: (t[0], t[1]), reverse=True)
     used_l: set[int] = set()
     used_r: set[int] = set()
     chosen: dict[int, MatchCandidate] = {}
-    for _score, i, j, dist, ns in scored:
+    for _score, _recency, i, j, dist, ns in scored:
         if i in used_l or j in used_r:
             continue
         conf, reason = classify(dist, ns)
@@ -134,6 +140,13 @@ def best_matches(left: list[Station], right: list[Station]) -> list[MatchCandida
             or MatchCandidate(ls, None, None, 0.0, Confidence.REVIEW, "no candidate within 5 km")
         )
     return out
+
+
+def _seen(st: Station) -> datetime:
+    return st.last_seen or _NEVER
+
+
+_NEVER = datetime.min.replace(tzinfo=UTC)
 
 
 # ------------------------------------------------------------------ silver station_map
@@ -194,6 +207,14 @@ def resolve_stations(observed: list[Station], existing: list[MapRow]) -> list[Ma
         Station(ANCHOR_SOURCE, a.source_station_id, a.source_name, a.lat, a.lon)
         for a in anchors.values()
     ]
+    # Which source feed already holds each anchor. One feed per (source, anchor): OpenAQ
+    # lists some instruments twice (a retired feed and its live replacement), and a second
+    # merge into a taken anchor would double that station's series.
+    claimed: dict[tuple[str, str], str] = {
+        (r.source, r.station_key): r.source_station_id
+        for r in existing
+        if r.source != ANCHOR_SOURCE and r.match_confidence in STICKY
+    }
     pending = []
     for st in {(s.source, s.source_id): s for s in observed}.values():
         prev = known.get((st.source, st.source_id))
@@ -204,9 +225,14 @@ def resolve_stations(observed: list[Station], existing: list[MapRow]) -> list[Ma
         anchor_key = anchors[anchor.source_id].station_key if anchor else None
         own_key = f"{st.source}-{station_slug(st.source_id)}"
         merged = cand.confidence is Confidence.HIGH and anchor_key is not None
+        confidence, reason = cand.confidence.value, cand.reason
+        holder = claimed.get((st.source, anchor_key)) if anchor_key else None
+        if merged and holder not in (None, st.source_id):
+            merged = False
+            confidence, reason = "review", f"{anchor_key} already mapped to {st.source} {holder}"
         row = MapRow(
             st.source, st.source_id, anchor_key if merged and anchor_key else own_key,
-            st.name, st.lat, st.lon, operator_of(st.name), cand.confidence.value, cand.reason,
+            st.name, st.lat, st.lon, operator_of(st.name), confidence, reason,
             None if merged else anchor_key, cand.distance_m, round(cand.name_score, 1),
         )  # fmt: skip
         out[(st.source, st.source_id)] = row

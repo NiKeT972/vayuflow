@@ -412,6 +412,10 @@ def probe_open_meteo(s: Settings) -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------- mapping
+def _iso(raw: str | None) -> datetime | None:
+    return datetime.fromisoformat(raw.replace("Z", "+00:00")) if raw else None
+
+
 def propose_mapping(cpcb: dict[str, Any], openaq: dict[str, Any]) -> list[dict[str, Any]]:
     if cpcb.get("status") != "ok" or openaq.get("status") != "ok":
         return []
@@ -420,7 +424,14 @@ def propose_mapping(cpcb: dict[str, Any], openaq: dict[str, Any]) -> list[dict[s
         for st in cpcb["stations"]
     ]
     right = [
-        Station("openaq", str(loc["id"]), loc["name"] or "", loc["lat"], loc["lon"])
+        Station(
+            "openaq",
+            str(loc["id"]),
+            loc["name"] or "",
+            loc["lat"],
+            loc["lon"],
+            _iso(loc.get("datetime_last_utc")),
+        )
         for loc in openaq["locations"]
         if not loc.get("is_mobile")
     ]

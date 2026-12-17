@@ -1,5 +1,5 @@
 {
-  "probed_at_utc": "2026-12-15T01:26:47.219459+00:00",
+  "probed_at_utc": "2026-12-17T04:58:54.215751+00:00",
   "aoi": {
     "lat": 19.076,
     "lon": 72.8777,
@@ -11,19 +11,6616 @@
   "cpcb": {
     "source": "cpcb_datagov",
     "resource_id": "3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69",
-    "status": "skipped",
-    "reason": "DATA_GOV_IN_API_KEY not set"
+    "status": "ok",
+    "pages": 1,
+    "latency_ms_median": 1806,
+    "response_meta_keys": [
+      "active",
+      "catalog_uuid",
+      "count",
+      "created",
+      "created_date",
+      "desc",
+      "external_ws",
+      "external_ws_url",
+      "field",
+      "index_name",
+      "limit",
+      "message",
+      "offset",
+      "org",
+      "org_type",
+      "sector",
+      "source",
+      "status",
+      "target_bucket",
+      "title",
+      "total",
+      "updated",
+      "updated_date",
+      "version",
+      "visualizable"
+    ],
+    "response_meta_sample": {
+      "title": "Real time Air Quality Index from various locations",
+      "updated_date": "2026-12-17T11:03:22Z",
+      "total": 175,
+      "count": 175,
+      "limit": "500",
+      "offset": "0",
+      "version": "2.2.0"
+    },
+    "record_fields": [
+      "avg_value",
+      "city",
+      "country",
+      "last_update",
+      "latitude",
+      "longitude",
+      "max_value",
+      "min_value",
+      "pollutant_id",
+      "state",
+      "station"
+    ],
+    "record_sample": {
+      "country": "India",
+      "state": "Maharashtra",
+      "city": "Mumbai",
+      "station": "Malad West, Mumbai - IITM",
+      "last_update": "17-12-2026 16:00:00",
+      "latitude": "19.19709",
+      "longitude": "72.82204",
+      "pollutant_id": "PM2.5",
+      "min_value": "86",
+      "max_value": "266",
+      "avg_value": "172"
+    },
+    "n_records": 175,
+    "n_stations": 25,
+    "n_reporting_now": 25,
+    "duplicate_records": 0,
+    "na_value_records": 23,
+    "pollutant_value_ranges": {
+      "CO": {
+        "n": 23,
+        "min": 2.0,
+        "max": 74.0
+      },
+      "NH3": {
+        "n": 20,
+        "min": 2.0,
+        "max": 24.0
+      },
+      "NO2": {
+        "n": 21,
+        "min": 1.0,
+        "max": 113.0
+      },
+      "OZONE": {
+        "n": 21,
+        "min": 18.0,
+        "max": 97.0
+      },
+      "PM10": {
+        "n": 23,
+        "min": 78.0,
+        "max": 174.0
+      },
+      "PM2.5": {
+        "n": 23,
+        "min": 60.0,
+        "max": 265.0
+      },
+      "SO2": {
+        "n": 21,
+        "min": 2.0,
+        "max": 46.0
+      }
+    },
+    "stations": [
+      {
+        "station": "Bandra Kurla Complex, Mumbai - IITM",
+        "city": "Mumbai",
+        "operator": "IITM",
+        "lat": 19.053536,
+        "lon": 72.84643,
+        "pollutants": {
+          "NH3": {
+            "avg": 7.0,
+            "min": 1.0,
+            "max": 14.0
+          },
+          "PM2.5": {
+            "avg": 241.0,
+            "min": 135.0,
+            "max": 313.0
+          },
+          "PM10": {
+            "avg": 174.0,
+            "min": 115.0,
+            "max": 248.0
+          },
+          "NO2": {
+            "avg": 47.0,
+            "min": 33.0,
+            "max": 66.0
+          },
+          "OZONE": {
+            "avg": 19.0,
+            "min": 3.0,
+            "max": 36.0
+          },
+          "SO2": {
+            "avg": 19.0,
+            "min": 13.0,
+            "max": 27.0
+          },
+          "CO": {
+            "avg": 50.0,
+            "min": 24.0,
+            "max": 106.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Bandra Kurla Complex, Mumbai - MPCB",
+        "city": "Mumbai",
+        "operator": "MPCB",
+        "lat": 19.065931,
+        "lon": 72.862131,
+        "pollutants": {
+          "PM10": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "SO2": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "OZONE": {
+            "avg": 51.0,
+            "min": 16.0,
+            "max": 68.0
+          },
+          "CO": {
+            "avg": 32.0,
+            "min": 17.0,
+            "max": 39.0
+          },
+          "NO2": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "PM2.5": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "NH3": {
+            "avg": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 2
+      },
+      {
+        "station": "Borivali East, Mumbai - IITM",
+        "city": "Mumbai",
+        "operator": "IITM",
+        "lat": 19.23241,
+        "lon": 72.86895,
+        "pollutants": {
+          "SO2": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "PM2.5": {
+            "avg": 111.0,
+            "min": 83.0,
+            "max": 157.0
+          },
+          "NO2": {
+            "avg": 42.0,
+            "min": 16.0,
+            "max": 95.0
+          },
+          "NH3": {
+            "avg": 3.0,
+            "min": 2.0,
+            "max": 5.0
+          },
+          "OZONE": {
+            "avg": 62.0,
+            "min": 14.0,
+            "max": 89.0
+          },
+          "PM10": {
+            "avg": 117.0,
+            "min": 78.0,
+            "max": 138.0
+          },
+          "CO": {
+            "avg": 35.0,
+            "min": 12.0,
+            "max": 66.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 6
+      },
+      {
+        "station": "Borivali East, Mumbai - MPCB",
+        "city": "Mumbai",
+        "operator": "MPCB",
+        "lat": 19.2243333,
+        "lon": 72.8658113,
+        "pollutants": {
+          "NH3": {
+            "avg": 2.0,
+            "min": 2.0,
+            "max": 2.0
+          },
+          "SO2": {
+            "avg": 15.0,
+            "min": 13.0,
+            "max": 16.0
+          },
+          "PM2.5": {
+            "avg": 74.0,
+            "min": 57.0,
+            "max": 99.0
+          },
+          "CO": {
+            "avg": 6.0,
+            "min": 5.0,
+            "max": 6.0
+          },
+          "PM10": {
+            "avg": 78.0,
+            "min": 61.0,
+            "max": 102.0
+          },
+          "NO2": {
+            "avg": 10.0,
+            "min": 10.0,
+            "max": 10.0
+          },
+          "OZONE": {
+            "avg": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 6
+      },
+      {
+        "station": "Byculla, Mumbai - BMC",
+        "city": "Mumbai",
+        "operator": "BMC",
+        "lat": 18.9767,
+        "lon": 72.838,
+        "pollutants": {
+          "PM10": {
+            "avg": 105.0,
+            "min": 87.0,
+            "max": 126.0
+          },
+          "NO2": {
+            "avg": 82.0,
+            "min": 21.0,
+            "max": 123.0
+          },
+          "PM2.5": {
+            "avg": 118.0,
+            "min": 65.0,
+            "max": 197.0
+          },
+          "NH3": {
+            "avg": 24.0,
+            "min": 3.0,
+            "max": 54.0
+          },
+          "CO": {
+            "avg": 74.0,
+            "min": 41.0,
+            "max": 116.0
+          },
+          "OZONE": {
+            "avg": 31.0,
+            "min": 0.0,
+            "max": 47.0
+          },
+          "SO2": {
+            "avg": 6.0,
+            "min": 1.0,
+            "max": 11.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Chakala-Andheri East, Mumbai - IITM",
+        "city": "Mumbai",
+        "operator": "IITM",
+        "lat": 19.11074,
+        "lon": 72.86084,
+        "pollutants": {
+          "NO2": {
+            "avg": 45.0,
+            "min": 28.0,
+            "max": 54.0
+          },
+          "PM2.5": {
+            "avg": 155.0,
+            "min": 87.0,
+            "max": 197.0
+          },
+          "PM10": {
+            "avg": 129.0,
+            "min": 77.0,
+            "max": 164.0
+          },
+          "OZONE": {
+            "avg": 54.0,
+            "min": 19.0,
+            "max": 74.0
+          },
+          "SO2": {
+            "avg": 6.0,
+            "min": 1.0,
+            "max": 13.0
+          },
+          "CO": {
+            "avg": 35.0,
+            "min": 18.0,
+            "max": 68.0
+          },
+          "NH3": {
+            "avg": 23.0,
+            "min": 12.0,
+            "max": 33.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Chembur, Mumbai - MPCB",
+        "city": "Mumbai",
+        "operator": "MPCB",
+        "lat": 19.0364585,
+        "lon": 72.8954371,
+        "pollutants": {
+          "NH3": {
+            "avg": 9.0,
+            "min": 6.0,
+            "max": 11.0
+          },
+          "CO": {
+            "avg": 26.0,
+            "min": 12.0,
+            "max": 44.0
+          },
+          "PM10": {
+            "avg": 111.0,
+            "min": 97.0,
+            "max": 128.0
+          },
+          "NO2": {
+            "avg": 86.0,
+            "min": 33.0,
+            "max": 142.0
+          },
+          "OZONE": {
+            "avg": 39.0,
+            "min": 2.0,
+            "max": 56.0
+          },
+          "PM2.5": {
+            "avg": 85.0,
+            "min": 55.0,
+            "max": 115.0
+          },
+          "SO2": {
+            "avg": 7.0,
+            "min": 1.0,
+            "max": 22.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Colaba, Mumbai - MPCB",
+        "city": "Mumbai",
+        "operator": "MPCB",
+        "lat": 18.91,
+        "lon": 72.82,
+        "pollutants": {
+          "PM10": {
+            "avg": 92.0,
+            "min": 65.0,
+            "max": 105.0
+          },
+          "NO2": {
+            "avg": 13.0,
+            "min": 6.0,
+            "max": 25.0
+          },
+          "OZONE": {
+            "avg": 62.0,
+            "min": 12.0,
+            "max": 86.0
+          },
+          "PM2.5": {
+            "avg": 60.0,
+            "min": 53.0,
+            "max": 72.0
+          },
+          "NH3": {
+            "avg": 3.0,
+            "min": 2.0,
+            "max": 3.0
+          },
+          "SO2": {
+            "avg": 14.0,
+            "min": 10.0,
+            "max": 21.0
+          },
+          "CO": {
+            "avg": 34.0,
+            "min": 31.0,
+            "max": 37.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Deonar, Mumbai - IITM",
+        "city": "Mumbai",
+        "operator": "IITM",
+        "lat": 19.04946,
+        "lon": 72.923,
+        "pollutants": {
+          "CO": {
+            "avg": 29.0,
+            "min": 6.0,
+            "max": 75.0
+          },
+          "NH3": {
+            "avg": 9.0,
+            "min": 6.0,
+            "max": 12.0
+          },
+          "PM2.5": {
+            "avg": 172.0,
+            "min": 75.0,
+            "max": 257.0
+          },
+          "SO2": {
+            "avg": 5.0,
+            "min": 3.0,
+            "max": 9.0
+          },
+          "OZONE": {
+            "avg": 49.0,
+            "min": 2.0,
+            "max": 67.0
+          },
+          "PM10": {
+            "avg": 133.0,
+            "min": 83.0,
+            "max": 189.0
+          },
+          "NO2": {
+            "avg": 64.0,
+            "min": 29.0,
+            "max": 131.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Ghatkopar, Mumbai - BMC",
+        "city": "Mumbai",
+        "operator": "BMC",
+        "lat": 19.083694,
+        "lon": 72.920967,
+        "pollutants": {
+          "PM10": {
+            "avg": 133.0,
+            "min": 109.0,
+            "max": 146.0
+          },
+          "OZONE": {
+            "avg": 45.0,
+            "min": 2.0,
+            "max": 80.0
+          },
+          "SO2": {
+            "avg": 2.0,
+            "min": 0.0,
+            "max": 5.0
+          },
+          "CO": {
+            "avg": 7.0,
+            "min": 2.0,
+            "max": 14.0
+          },
+          "PM2.5": {
+            "avg": 96.0,
+            "min": 51.0,
+            "max": 189.0
+          },
+          "NO2": {
+            "avg": 29.0,
+            "min": 15.0,
+            "max": 47.0
+          },
+          "NH3": {
+            "avg": 16.0,
+            "min": 4.0,
+            "max": 33.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Kandivali West, Mumbai - BMC",
+        "city": "Mumbai",
+        "operator": "BMC",
+        "lat": 19.215859,
+        "lon": 72.831718,
+        "pollutants": {
+          "NO2": {
+            "avg": 10.0,
+            "min": 4.0,
+            "max": 21.0
+          },
+          "CO": {
+            "avg": 31.0,
+            "min": 9.0,
+            "max": 74.0
+          },
+          "SO2": {
+            "avg": 5.0,
+            "min": 2.0,
+            "max": 11.0
+          },
+          "NH3": {
+            "avg": 3.0,
+            "min": 1.0,
+            "max": 8.0
+          },
+          "OZONE": {
+            "avg": 35.0,
+            "min": 1.0,
+            "max": 52.0
+          },
+          "PM2.5": {
+            "avg": 102.0,
+            "min": 72.0,
+            "max": 132.0
+          },
+          "PM10": {
+            "avg": 94.0,
+            "min": 81.0,
+            "max": 108.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Kherwadi_Bandra East, Mumbai - MPCB",
+        "city": "Mumbai",
+        "operator": "MPCB",
+        "lat": 19.0632143,
+        "lon": 72.8456324,
+        "pollutants": {
+          "PM10": {
+            "avg": 133.0,
+            "min": 94.0,
+            "max": 164.0
+          },
+          "OZONE": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "NO2": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "PM2.5": {
+            "avg": 200.0,
+            "min": 125.0,
+            "max": 265.0
+          },
+          "NH3": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "SO2": {
+            "avg": 4.0,
+            "min": 1.0,
+            "max": 7.0
+          },
+          "CO": {
+            "avg": 31.0,
+            "min": 2.0,
+            "max": 61.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 4
+      },
+      {
+        "station": "Khindipada-Bhandup West, Mumbai - IITM",
+        "city": "Mumbai",
+        "operator": "IITM",
+        "lat": 19.1653323,
+        "lon": 72.922099,
+        "pollutants": {
+          "PM2.5": {
+            "avg": 94.0,
+            "min": 45.0,
+            "max": 148.0
+          },
+          "CO": {
+            "avg": 36.0,
+            "min": 23.0,
+            "max": 61.0
+          },
+          "PM10": {
+            "avg": 133.0,
+            "min": 91.0,
+            "max": 184.0
+          },
+          "NH3": {
+            "avg": 4.0,
+            "min": 2.0,
+            "max": 8.0
+          },
+          "OZONE": {
+            "avg": 39.0,
+            "min": 13.0,
+            "max": 61.0
+          },
+          "NO2": {
+            "avg": 44.0,
+            "min": 15.0,
+            "max": 94.0
+          },
+          "SO2": {
+            "avg": 11.0,
+            "min": 6.0,
+            "max": 17.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Kurla, Mumbai - MPCB",
+        "city": "Mumbai",
+        "operator": "MPCB",
+        "lat": 19.0863,
+        "lon": 72.8888,
+        "pollutants": {
+          "SO2": {
+            "avg": 39.0,
+            "min": 39.0,
+            "max": 39.0
+          },
+          "CO": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "OZONE": {
+            "avg": 29.0,
+            "min": 29.0,
+            "max": 30.0
+          },
+          "NO2": {
+            "avg": 1.0,
+            "min": 1.0,
+            "max": 2.0
+          },
+          "PM2.5": {
+            "avg": 143.0,
+            "min": 52.0,
+            "max": 207.0
+          },
+          "PM10": {
+            "avg": 155.0,
+            "min": 64.0,
+            "max": 294.0
+          },
+          "NH3": {
+            "avg": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 5
+      },
+      {
+        "station": "Malad West, Mumbai - IITM",
+        "city": "Mumbai",
+        "operator": "IITM",
+        "lat": 19.19709,
+        "lon": 72.82204,
+        "pollutants": {
+          "PM2.5": {
+            "avg": 172.0,
+            "min": 86.0,
+            "max": 266.0
+          },
+          "NO2": {
+            "avg": 75.0,
+            "min": 40.0,
+            "max": 115.0
+          },
+          "NH3": {
+            "avg": 6.0,
+            "min": 3.0,
+            "max": 12.0
+          },
+          "SO2": {
+            "avg": 46.0,
+            "min": 0.0,
+            "max": 101.0
+          },
+          "PM10": {
+            "avg": 146.0,
+            "min": 105.0,
+            "max": 200.0
+          },
+          "OZONE": {
+            "avg": 32.0,
+            "min": 3.0,
+            "max": 54.0
+          },
+          "CO": {
+            "avg": 50.0,
+            "min": 24.0,
+            "max": 87.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Mazgaon, Mumbai - IITM",
+        "city": "Mumbai",
+        "operator": "IITM",
+        "lat": 18.96702,
+        "lon": 72.84214,
+        "pollutants": {
+          "SO2": {
+            "avg": 8.0,
+            "min": 3.0,
+            "max": 11.0
+          },
+          "OZONE": {
+            "avg": 97.0,
+            "min": 20.0,
+            "max": 162.0
+          },
+          "NO2": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "CO": {
+            "avg": 60.0,
+            "min": 40.0,
+            "max": 110.0
+          },
+          "PM2.5": {
+            "avg": 126.0,
+            "min": 79.0,
+            "max": 230.0
+          },
+          "PM10": {
+            "avg": 155.0,
+            "min": 136.0,
+            "max": 207.0
+          },
+          "NH3": {
+            "avg": 12.0,
+            "min": 9.0,
+            "max": 16.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 6
+      },
+      {
+        "station": "Mindspace-Malad West, Mumbai - MPCB",
+        "city": "Mumbai",
+        "operator": "MPCB",
+        "lat": 19.1878657,
+        "lon": 72.8304069,
+        "pollutants": {
+          "PM2.5": {
+            "avg": 91.0,
+            "min": 52.0,
+            "max": 151.0
+          },
+          "SO2": {
+            "avg": 18.0,
+            "min": 8.0,
+            "max": 38.0
+          },
+          "NH3": {
+            "avg": 14.0,
+            "min": 3.0,
+            "max": 41.0
+          },
+          "CO": {
+            "avg": 20.0,
+            "min": 15.0,
+            "max": 32.0
+          },
+          "OZONE": {
+            "avg": 18.0,
+            "min": 18.0,
+            "max": 18.0
+          },
+          "PM10": {
+            "avg": 120.0,
+            "min": 79.0,
+            "max": 159.0
+          },
+          "NO2": {
+            "avg": 54.0,
+            "min": 20.0,
+            "max": 115.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Mulund West, Mumbai - MPCB",
+        "city": "Mumbai",
+        "operator": "MPCB",
+        "lat": 19.175,
+        "lon": 72.9419,
+        "pollutants": {
+          "PM10": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "CO": {
+            "avg": 11.0,
+            "min": 11.0,
+            "max": 11.0
+          },
+          "OZONE": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "PM2.5": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "NO2": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "NH3": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "SO2": {
+            "avg": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 1
+      },
+      {
+        "station": "Navy Nagar-Colaba, Mumbai - IITM",
+        "city": "Mumbai",
+        "operator": "IITM",
+        "lat": 18.897756,
+        "lon": 72.81332,
+        "pollutants": {
+          "PM2.5": {
+            "avg": 265.0,
+            "min": 189.0,
+            "max": 326.0
+          },
+          "NH3": {
+            "avg": 6.0,
+            "min": 4.0,
+            "max": 8.0
+          },
+          "SO2": {
+            "avg": 19.0,
+            "min": 4.0,
+            "max": 56.0
+          },
+          "OZONE": {
+            "avg": 63.0,
+            "min": 3.0,
+            "max": 87.0
+          },
+          "CO": {
+            "avg": 34.0,
+            "min": 6.0,
+            "max": 73.0
+          },
+          "NO2": {
+            "avg": 113.0,
+            "min": 63.0,
+            "max": 199.0
+          },
+          "PM10": {
+            "avg": 165.0,
+            "min": 126.0,
+            "max": 262.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Powai, Mumbai - MPCB",
+        "city": "Mumbai",
+        "operator": "MPCB",
+        "lat": 19.1375,
+        "lon": 72.915056,
+        "pollutants": {
+          "OZONE": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "PM2.5": {
+            "avg": 70.0,
+            "min": 42.0,
+            "max": 153.0
+          },
+          "PM10": {
+            "avg": 105.0,
+            "min": 73.0,
+            "max": 161.0
+          },
+          "CO": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "NH3": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "SO2": {
+            "avg": 10.0,
+            "min": 9.0,
+            "max": 11.0
+          },
+          "NO2": {
+            "avg": 11.0,
+            "min": 11.0,
+            "max": 12.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 4
+      },
+      {
+        "station": "Sewri, Mumbai - BMC",
+        "city": "Mumbai",
+        "operator": "BMC",
+        "lat": 19.000084,
+        "lon": 72.85673,
+        "pollutants": {
+          "PM10": {
+            "avg": 111.0,
+            "min": 102.0,
+            "max": 126.0
+          },
+          "NH3": {
+            "avg": 18.0,
+            "min": 3.0,
+            "max": 41.0
+          },
+          "CO": {
+            "avg": 31.0,
+            "min": 12.0,
+            "max": 54.0
+          },
+          "OZONE": {
+            "avg": 37.0,
+            "min": 6.0,
+            "max": 50.0
+          },
+          "PM2.5": {
+            "avg": 110.0,
+            "min": 70.0,
+            "max": 175.0
+          },
+          "NO2": {
+            "avg": 81.0,
+            "min": 44.0,
+            "max": 121.0
+          },
+          "SO2": {
+            "avg": 7.0,
+            "min": 1.0,
+            "max": 17.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Shivaji Nagar, Mumbai - BMC",
+        "city": "Mumbai",
+        "operator": "BMC",
+        "lat": 19.060498,
+        "lon": 72.923356,
+        "pollutants": {
+          "PM2.5": {
+            "avg": 199.0,
+            "min": 59.0,
+            "max": 304.0
+          },
+          "PM10": {
+            "avg": 151.0,
+            "min": 102.0,
+            "max": 203.0
+          },
+          "NH3": {
+            "avg": 18.0,
+            "min": 5.0,
+            "max": 56.0
+          },
+          "CO": {
+            "avg": 19.0,
+            "min": 13.0,
+            "max": 32.0
+          },
+          "OZONE": {
+            "avg": 44.0,
+            "min": 7.0,
+            "max": 59.0
+          },
+          "NO2": {
+            "avg": 44.0,
+            "min": 22.0,
+            "max": 74.0
+          },
+          "SO2": {
+            "avg": 13.0,
+            "min": 0.0,
+            "max": 26.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Siddharth Nagar-Worli, Mumbai - IITM",
+        "city": "Mumbai",
+        "operator": "IITM",
+        "lat": 19.000083,
+        "lon": 72.813993,
+        "pollutants": {
+          "NH3": {
+            "avg": 5.0,
+            "min": 3.0,
+            "max": 9.0
+          },
+          "CO": {
+            "avg": 2.0,
+            "min": 2.0,
+            "max": 2.0
+          },
+          "PM2.5": {
+            "avg": 147.0,
+            "min": 66.0,
+            "max": 224.0
+          },
+          "OZONE": {
+            "avg": 28.0,
+            "min": 2.0,
+            "max": 40.0
+          },
+          "NO2": {
+            "avg": 57.0,
+            "min": 35.0,
+            "max": 101.0
+          },
+          "SO2": {
+            "avg": null,
+            "min": null,
+            "max": null
+          },
+          "PM10": {
+            "avg": 144.0,
+            "min": 115.0,
+            "max": 187.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 6
+      },
+      {
+        "station": "Sion, Mumbai - MPCB",
+        "city": "Mumbai",
+        "operator": "MPCB",
+        "lat": 19.047,
+        "lon": 72.8746,
+        "pollutants": {
+          "PM10": {
+            "avg": 102.0,
+            "min": 65.0,
+            "max": 142.0
+          },
+          "CO": {
+            "avg": 12.0,
+            "min": 7.0,
+            "max": 17.0
+          },
+          "SO2": {
+            "avg": 4.0,
+            "min": 3.0,
+            "max": 4.0
+          },
+          "PM2.5": {
+            "avg": 136.0,
+            "min": 72.0,
+            "max": 251.0
+          },
+          "NO2": {
+            "avg": 49.0,
+            "min": 48.0,
+            "max": 50.0
+          },
+          "NH3": {
+            "avg": 3.0,
+            "min": 3.0,
+            "max": 3.0
+          },
+          "OZONE": {
+            "avg": 39.0,
+            "min": 35.0,
+            "max": 47.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      },
+      {
+        "station": "Worli, Mumbai - MPCB",
+        "city": "Mumbai",
+        "operator": "MPCB",
+        "lat": 18.9936162,
+        "lon": 72.8128113,
+        "pollutants": {
+          "PM10": {
+            "avg": 98.0,
+            "min": 70.0,
+            "max": 136.0
+          },
+          "NO2": {
+            "avg": 64.0,
+            "min": 30.0,
+            "max": 117.0
+          },
+          "OZONE": {
+            "avg": 32.0,
+            "min": 2.0,
+            "max": 45.0
+          },
+          "NH3": {
+            "avg": 4.0,
+            "min": 1.0,
+            "max": 6.0
+          },
+          "CO": {
+            "avg": 73.0,
+            "min": 54.0,
+            "max": 104.0
+          },
+          "PM2.5": {
+            "avg": 117.0,
+            "min": 68.0,
+            "max": 187.0
+          },
+          "SO2": {
+            "avg": 8.0,
+            "min": 3.0,
+            "max": 18.0
+          }
+        },
+        "last_update_raw": "17-12-2026 16:00:00",
+        "last_update_utc": "2026-12-17T10:30:00+00:00",
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "n_pollutants_with_value": 7
+      }
+    ]
   },
   "openaq": {
     "source": "openaq_v3",
-    "status": "skipped",
-    "reason": "OPENAQ_API_KEY not set"
+    "hours_payload_shape": {
+      "value": "float",
+      "flagInfo": {
+        "hasFlags": "bool"
+      },
+      "parameter": {
+        "id": "int",
+        "name": "str",
+        "units": "str",
+        "displayName": "NoneType"
+      },
+      "period": {
+        "label": "str",
+        "interval": "str",
+        "datetimeFrom": {
+          "utc": "str",
+          "local": "str"
+        },
+        "datetimeTo": {
+          "utc": "str",
+          "local": "str"
+        }
+      },
+      "coordinates": "NoneType",
+      "summary": {
+        "min": "float",
+        "q02": "float",
+        "q25": "float",
+        "median": "float",
+        "q75": "float",
+        "q98": "float",
+        "max": "float",
+        "avg": "float",
+        "sd": "NoneType"
+      },
+      "coverage": {
+        "expectedCount": "int",
+        "expectedInterval": "str",
+        "observedCount": "int",
+        "observedInterval": "str",
+        "percentComplete": "float",
+        "percentCoverage": "float",
+        "datetimeFrom": {
+          "utc": "str",
+          "local": "str"
+        },
+        "datetimeTo": {
+          "utc": "str",
+          "local": "str"
+        }
+      }
+    },
+    "status": "ok",
+    "rate_limit_headers": {
+      "x-ratelimit-used": "1",
+      "x-ratelimit-limit": "60",
+      "x-ratelimit-remaining": "59",
+      "x-ratelimit-reset": "60"
+    },
+    "location_payload_shape": {
+      "id": "int",
+      "name": "str",
+      "locality": "NoneType",
+      "timezone": "str",
+      "country": {
+        "id": "int",
+        "code": "str",
+        "name": "str"
+      },
+      "owner": {
+        "id": "int",
+        "name": "str"
+      },
+      "provider": {
+        "id": "int",
+        "name": "str"
+      },
+      "isMobile": "bool",
+      "isMonitor": "bool",
+      "instruments": [
+        {
+          "id": "int",
+          "name": "str"
+        }
+      ],
+      "sensors": [
+        {
+          "id": "int",
+          "name": "str",
+          "parameter": {
+            "id": "\u2026",
+            "name": "\u2026",
+            "units": "\u2026",
+            "displayName": "\u2026"
+          }
+        }
+      ],
+      "coordinates": {
+        "latitude": "float",
+        "longitude": "float"
+      },
+      "licenses": "NoneType",
+      "bounds": [
+        "float"
+      ],
+      "distance": "float",
+      "datetimeFirst": {
+        "utc": "str",
+        "local": "str"
+      },
+      "datetimeLast": {
+        "utc": "str",
+        "local": "str"
+      }
+    },
+    "n_locations": 44,
+    "n_reporting_now": 33,
+    "locations": [
+      {
+        "id": 8039,
+        "name": "Mumbai",
+        "locality": "India",
+        "provider": "AirNow",
+        "owner": "Unknown Governmental Organization",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.07283,
+        "lon": 72.88261,
+        "distance_km": 0.6,
+        "datetime_first_utc": "2016-11-09T19:00:00Z",
+        "datetime_last_utc": "2026-12-17T11:30:00Z",
+        "history_days": 3689,
+        "age_hours": -6.5,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 23320,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          }
+        ]
+      },
+      {
+        "id": 6945,
+        "name": "Kurla, Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.0863,
+        "lon": 72.8888,
+        "distance_km": 1.6,
+        "datetime_first_utc": "2019-06-19T00:00:00Z",
+        "datetime_last_utc": "2026-12-17T10:00:00Z",
+        "history_days": 2738,
+        "age_hours": -5.0,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12235829,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235830,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235831,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14340922,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12235832,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235833,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235834,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235835,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12289836,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235836,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14340923,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14340924,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409482,
+        "name": "Bandra Kurla Complex, Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.065931,
+        "lon": 72.862131,
+        "distance_km": 2.0,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:00:00Z",
+        "history_days": 666,
+        "age_hours": -5.0,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238370,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238371,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238372,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341573,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238373,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238374,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238375,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238376,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238377,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238378,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341574,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341575,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 6948,
+        "name": "Chhatrapati Shivaji Intl. Airport (T2), Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.10078,
+        "lon": 72.87462,
+        "distance_km": 2.8,
+        "datetime_first_utc": "2019-06-18T23:15:00Z",
+        "datetime_last_utc": "2026-10-12T06:00:00Z",
+        "history_days": 2672,
+        "age_hours": 1583.0,
+        "reporting_now": false,
+        "sensors": [
+          {
+            "id": 12235855,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235856,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235857,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14340928,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12235858,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235859,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235860,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235861,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12235862,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235863,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14340929,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14340930,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 6967,
+        "name": "Sion, Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.047,
+        "lon": 72.8746,
+        "distance_km": 3.2,
+        "datetime_first_utc": "2019-06-27T05:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:15:00Z",
+        "history_days": 2730,
+        "age_hours": -5.3,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12243925,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12243926,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12243927,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14340938,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12243928,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12243929,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12243930,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12243931,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12243932,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12243933,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14340939,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14340940,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 7850,
+        "name": "Bandra, Mumbai - MPCB",
+        "locality": null,
+        "provider": "caaqm",
+        "owner": "Unknown Governmental Organization",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.0627,
+        "lon": 72.84614,
+        "distance_km": 3.6,
+        "datetime_first_utc": "2020-01-09T00:15:00Z",
+        "datetime_last_utc": "2021-12-24T04:45:00Z",
+        "history_days": 715,
+        "age_hours": 43656.2,
+        "reporting_now": false,
+        "sensors": [
+          {
+            "id": 36455,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 36453,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 36451,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 22798,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 36447,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 36446,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          }
+        ]
+      },
+      {
+        "id": 3409328,
+        "name": "Bandra Kurla Complex, Mumbai - IITM",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Indian Institute of Tropical Meteorology",
+        "is_monitor": false,
+        "is_mobile": false,
+        "lat": 19.0627,
+        "lon": 72.84614,
+        "distance_km": 3.6,
+        "datetime_first_utc": "2025-04-07T13:00:00Z",
+        "datetime_last_utc": "2026-12-17T10:15:00Z",
+        "history_days": 618,
+        "age_hours": -5.3,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12708241,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12708242,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12708243,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14342047,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12708244,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12708245,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12708246,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12708247,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12708248,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12708249,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14342048,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14342049,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409486,
+        "name": "Kherwadi_Bandra East, Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.0632143,
+        "lon": 72.8456324,
+        "distance_km": 3.7,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:00:00Z",
+        "history_days": 666,
+        "age_hours": -5.0,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238406,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238407,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238408,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341585,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238409,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238410,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238411,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238412,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238413,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238414,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341586,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341587,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 11602,
+        "name": "Bandra Kurla Complex, Mumbai - IITM",
+        "locality": null,
+        "provider": "caaqm",
+        "owner": "Unknown Governmental Organization",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.053536000000005,
+        "lon": 72.84643,
+        "distance_km": 4.1,
+        "datetime_first_utc": "2020-11-13T12:15:00Z",
+        "datetime_last_utc": "2022-10-16T15:45:00Z",
+        "history_days": 702,
+        "age_hours": 36541.2,
+        "reporting_now": false,
+        "sensors": [
+          {
+            "id": 39408,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39406,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39409,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39405,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39404,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39407,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          }
+        ]
+      },
+      {
+        "id": 12024,
+        "name": "Chakala-Andheri East, Mumbai - IITM",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Indian Institute of Tropical Meteorology",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.11074,
+        "lon": 72.86084,
+        "distance_km": 4.2,
+        "datetime_first_utc": "2020-12-08T09:00:00Z",
+        "datetime_last_utc": "2026-12-17T10:15:00Z",
+        "history_days": 2200,
+        "age_hours": -5.3,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12236406,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236407,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236408,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341017,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12236409,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12442195,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12442196,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236410,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12236411,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236412,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341018,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341019,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409514,
+        "name": "Ghatkopar, Mumbai - BMC",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Brihanmumbai Municipal Corporation",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.083694,
+        "lon": 72.920967,
+        "distance_km": 4.6,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:15:00Z",
+        "history_days": 666,
+        "age_hours": -5.3,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238598,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238599,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238600,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341645,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238601,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238602,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238603,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238604,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238605,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238606,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341646,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341647,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409483,
+        "name": "Chembur, Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.0364585,
+        "lon": 72.8954371,
+        "distance_km": 4.8,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T09:30:00Z",
+        "history_days": 666,
+        "age_hours": -4.5,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238379,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238380,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238381,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341576,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238382,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238383,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238384,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238385,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238386,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238387,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341577,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341578,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409511,
+        "name": "Shivaji Nagar, Mumbai - BMC",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Brihanmumbai Municipal Corporation",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.060498,
+        "lon": 72.923356,
+        "distance_km": 5.1,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:30:00Z",
+        "history_days": 666,
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238571,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238572,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238573,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341642,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238574,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238575,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238576,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238577,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238578,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238579,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341643,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341644,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 11604,
+        "name": "Deonar, Mumbai - IITM",
+        "locality": null,
+        "provider": "caaqm",
+        "owner": "Unknown Governmental Organization",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.04946,
+        "lon": 72.923,
+        "distance_km": 5.6,
+        "datetime_first_utc": "2020-11-13T12:15:00Z",
+        "datetime_last_utc": "2022-10-16T15:45:00Z",
+        "history_days": 702,
+        "age_hours": 36541.2,
+        "reporting_now": false,
+        "sensors": [
+          {
+            "id": 39420,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39418,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39421,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39417,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39416,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39419,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          }
+        ]
+      },
+      {
+        "id": 3409329,
+        "name": "Deonar, Mumbai - IITM",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Indian Institute of Tropical Meteorology",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.04946,
+        "lon": 72.923,
+        "distance_km": 5.6,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:15:00Z",
+        "history_days": 666,
+        "age_hours": -5.3,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12236380,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236381,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236382,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341011,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12236383,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236384,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236385,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236386,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12236387,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236388,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341012,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341013,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 6987,
+        "name": "Vile Parle West, Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.10861,
+        "lon": 72.83622,
+        "distance_km": 5.7,
+        "datetime_first_utc": "2019-06-18T23:00:00Z",
+        "datetime_last_utc": "2026-05-30T09:30:00Z",
+        "history_days": 2537,
+        "age_hours": 4819.5,
+        "reporting_now": false,
+        "sensors": [
+          {
+            "id": 12235846,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235847,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235848,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14340925,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12235849,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235850,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235851,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235852,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12235853,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235854,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14340926,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14340927,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 6956,
+        "name": "Powai, Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.1375,
+        "lon": 72.915056,
+        "distance_km": 7.9,
+        "datetime_first_utc": "2019-06-18T23:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:30:00Z",
+        "history_days": 2738,
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12235891,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235892,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235893,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14340934,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12235894,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235895,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235896,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235897,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12235898,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235899,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14340935,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14340936,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409513,
+        "name": "Sewri, Mumbai - BMC",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Brihanmumbai Municipal Corporation",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.000084,
+        "lon": 72.85673,
+        "distance_km": 8.7,
+        "datetime_first_utc": "2025-02-18T20:45:00Z",
+        "datetime_last_utc": "2026-12-17T10:30:00Z",
+        "history_days": 666,
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238589,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238590,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238591,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14342264,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238592,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238593,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238594,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238595,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238596,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238597,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14342265,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14342266,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 6959,
+        "name": "Siddharth Nagar-Worli, Mumbai - IITM",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Indian Institute of Tropical Meteorology",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.000083,
+        "lon": 72.813993,
+        "distance_km": 10.8,
+        "datetime_first_utc": "2019-06-20T12:00:00Z",
+        "datetime_last_utc": "2026-12-17T10:15:00Z",
+        "history_days": 2736,
+        "age_hours": -5.3,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12236430,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236431,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236432,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14342065,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12236433,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236434,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236435,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236436,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 20034,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236437,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14342066,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14342067,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 60661,
+        "name": "Siddharth Nagar-Worli, Mumbai - IITM",
+        "locality": null,
+        "provider": "caaqm",
+        "owner": "Unknown Governmental Organization",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.000083,
+        "lon": 72.813993,
+        "distance_km": 10.8,
+        "datetime_first_utc": "2021-01-12T14:00:00Z",
+        "datetime_last_utc": "2022-10-16T16:00:00Z",
+        "history_days": 642,
+        "age_hours": 36541.0,
+        "reporting_now": false,
+        "sensors": [
+          {
+            "id": 389760,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 389767,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 389777,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 389771,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 389761,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          }
+        ]
+      },
+      {
+        "id": 12039,
+        "name": "Khindipada-Bhandup West, Mumbai - IITM",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Indian Institute of Tropical Meteorology",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.164394,
+        "lon": 72.928297,
+        "distance_km": 11.2,
+        "datetime_first_utc": "2020-12-16T12:45:00Z",
+        "datetime_last_utc": "2026-12-17T10:15:00Z",
+        "history_days": 2191,
+        "age_hours": -5.3,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12236389,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236390,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236391,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14342056,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12236392,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236393,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236394,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236395,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12236396,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236397,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14342057,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14342058,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409323,
+        "name": "Worli, Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 18.9936162,
+        "lon": 72.8128113,
+        "distance_km": 11.4,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:30:00Z",
+        "history_days": 666,
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12235909,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235910,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235911,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341954,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12235912,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235913,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235914,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235915,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12235916,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235917,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341955,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341956,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409510,
+        "name": "Byculla, Mumbai - BMC",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Brihanmumbai Municipal Corporation",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 18.9767,
+        "lon": 72.838,
+        "distance_km": 11.8,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:00:00Z",
+        "history_days": 666,
+        "age_hours": -5.0,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238562,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238563,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238564,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341639,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238565,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238566,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238567,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238568,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238569,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238570,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341640,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341641,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 12040,
+        "name": "Mulund West, Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.175,
+        "lon": 72.9419,
+        "distance_km": 12.9,
+        "datetime_first_utc": "2020-12-16T12:30:00Z",
+        "datetime_last_utc": "2026-12-17T10:15:00Z",
+        "history_days": 2191,
+        "age_hours": -5.3,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12236476,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236477,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236478,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14342082,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12236479,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236480,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236481,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236482,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12236483,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236484,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14342083,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14342084,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409479,
+        "name": "Mindspace-Malad West, Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.1878657,
+        "lon": 72.8304069,
+        "distance_km": 13.4,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T09:30:00Z",
+        "history_days": 666,
+        "age_hours": -4.5,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238343,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238344,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238345,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341564,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238346,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238347,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238348,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238349,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238350,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238351,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341565,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341566,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 6943,
+        "name": "Mahape, Navi Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.1135051,
+        "lon": 73.008978,
+        "distance_km": 14.4,
+        "datetime_first_utc": "2019-06-27T05:30:00Z",
+        "datetime_last_utc": "2026-12-17T10:15:00Z",
+        "history_days": 2730,
+        "age_hours": -5.3,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12235900,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235901,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235902,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14340937,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12235903,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235904,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235905,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235906,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12235907,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235908,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341952,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341953,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409477,
+        "name": "Kopripada-Vashi, Navi Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.090337,
+        "lon": 73.014232,
+        "distance_km": 14.4,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:15:00Z",
+        "history_days": 666,
+        "age_hours": -5.3,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238325,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238326,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238327,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341558,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238328,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238329,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238330,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238331,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238332,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238333,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341559,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341560,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 12044,
+        "name": "Kandivali East, Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.2058,
+        "lon": 72.8682,
+        "distance_km": 14.5,
+        "datetime_first_utc": "2020-12-16T12:30:00Z",
+        "datetime_last_utc": "2026-04-18T05:45:00Z",
+        "history_days": 1948,
+        "age_hours": 5831.2,
+        "reporting_now": false,
+        "sensors": [
+          {
+            "id": 12236467,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236468,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236469,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341025,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12236470,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236471,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236472,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236473,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12236474,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236475,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14342080,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14342081,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409487,
+        "name": "Sanpada, Navi Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": false,
+        "is_mobile": false,
+        "lat": 19.0575752,
+        "lon": 73.0151367,
+        "distance_km": 14.6,
+        "datetime_first_utc": "2025-02-19T10:00:00Z",
+        "datetime_last_utc": "2026-12-17T10:00:00Z",
+        "history_days": 666,
+        "age_hours": -5.0,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12243944,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12243945,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12243946,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341588,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12243947,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12243948,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12243949,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12243950,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12243951,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12243952,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341589,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341590,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 11611,
+        "name": "Malad West, Mumbai - IITM",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Indian Institute of Tropical Meteorology",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.19709,
+        "lon": 72.82204,
+        "distance_km": 14.7,
+        "datetime_first_utc": "2020-11-13T12:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:15:00Z",
+        "history_days": 2224,
+        "age_hours": -5.3,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12236421,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236422,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236423,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341021,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12236424,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236425,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236426,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236427,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12236428,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236429,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14342063,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14342064,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 2598,
+        "name": "Navi Mumbai Municipal Corporation Airoli",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Unknown Governmental Organization",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.1494,
+        "lon": 72.9986,
+        "distance_km": 15.1,
+        "datetime_first_utc": "2016-03-21T18:30:00Z",
+        "datetime_last_utc": "2020-04-09T00:15:00Z",
+        "history_days": 1479,
+        "age_hours": 58636.7,
+        "reporting_now": false,
+        "sensors": [
+          {
+            "id": 5400,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 5408,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 5404,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 13523,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          }
+        ]
+      },
+      {
+        "id": 5593,
+        "name": "Pimpleshwar Mandir, Thane - MPCB",
+        "locality": null,
+        "provider": "caaqm",
+        "owner": "Unknown Governmental Organization",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.192056,
+        "lon": 72.9585188,
+        "distance_km": 15.4,
+        "datetime_first_utc": "2018-03-09T05:30:00Z",
+        "datetime_last_utc": "2022-10-16T11:45:00Z",
+        "history_days": 1682,
+        "age_hours": 36545.2,
+        "reporting_now": false,
+        "sensors": [
+          {
+            "id": 14830,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14802,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 15198,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14801,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14806,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14804,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          }
+        ]
+      },
+      {
+        "id": 3409322,
+        "name": "Pimpleshwar Mandir, Thane - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.192056,
+        "lon": 72.9585188,
+        "distance_km": 15.4,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:00:00Z",
+        "history_days": 666,
+        "age_hours": -5.0,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12235639,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235640,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235641,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341878,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12235642,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235643,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235644,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235645,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12235646,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235647,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341879,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341880,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409512,
+        "name": "Kandivali West, Mumbai - BMC",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Brihanmumbai Municipal Corporation",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.215859,
+        "lon": 72.831718,
+        "distance_km": 16.3,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:00:00Z",
+        "history_days": 666,
+        "age_hours": -5.0,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238580,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238581,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238582,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14342261,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238583,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238584,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238585,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238586,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238587,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238588,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14342262,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14342263,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 11612,
+        "name": "Sector-19A Nerul, Navi Mumbai - IITM",
+        "locality": null,
+        "provider": "caaqm",
+        "owner": "Unknown Governmental Organization",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.044,
+        "lon": 73.03250000000001,
+        "distance_km": 16.7,
+        "datetime_first_utc": "2020-11-13T12:00:00Z",
+        "datetime_last_utc": "2022-10-16T16:00:00Z",
+        "history_days": 702,
+        "age_hours": 36541.0,
+        "reporting_now": false,
+        "sensors": [
+          {
+            "id": 39464,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39462,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39465,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39461,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39460,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 39463,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          }
+        ]
+      },
+      {
+        "id": 3409330,
+        "name": "Sector-19A Nerul, Navi Mumbai - IITM",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Indian Institute of Tropical Meteorology",
+        "is_monitor": false,
+        "is_mobile": false,
+        "lat": 19.044,
+        "lon": 73.0325,
+        "distance_km": 16.7,
+        "datetime_first_utc": "2025-09-28T00:00:00Z",
+        "datetime_last_utc": "2025-09-28T00:00:00Z",
+        "history_days": 0,
+        "age_hours": 10685.0,
+        "reporting_now": false,
+        "sensors": [
+          {
+            "id": 14230325,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14230326,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14342061,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 14230327,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14230328,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 14230329,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14342062,
+            "parameter": "wind_direction",
+            "units": "deg"
+          }
+        ]
+      },
+      {
+        "id": 6965,
+        "name": "Borivali East, Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": false,
+        "is_mobile": false,
+        "lat": 19.227474,
+        "lon": 72.864394,
+        "distance_km": 16.9,
+        "datetime_first_utc": "2019-06-20T16:00:00Z",
+        "datetime_last_utc": "2026-12-17T10:15:00Z",
+        "history_days": 2736,
+        "age_hours": -5.3,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12252653,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12252654,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12252655,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341949,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12252656,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12252657,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12252658,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12252659,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12252660,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12252661,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341950,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341951,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 11606,
+        "name": "Borivali East, Mumbai - IITM",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Indian Institute of Tropical Meteorology",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.23241,
+        "lon": 72.86895,
+        "distance_km": 17.4,
+        "datetime_first_utc": "2020-11-13T12:30:00Z",
+        "datetime_last_utc": "2026-12-17T10:00:00Z",
+        "history_days": 2224,
+        "age_hours": -5.0,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12236413,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236414,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236415,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341020,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12236416,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236417,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236418,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12236419,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12236420,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14342059,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14342060,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409476,
+        "name": "CBD Belapur, Belapur - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.0243902,
+        "lon": 73.0406721,
+        "distance_km": 18.1,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:00:00Z",
+        "history_days": 666,
+        "age_hours": -5.0,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238316,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238317,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238318,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341555,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238319,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238320,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238321,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238322,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238323,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238324,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341556,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341557,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409472,
+        "name": "Upvan Fort, Thane - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.222279,
+        "lon": 72.957979,
+        "distance_km": 18.3,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:30:00Z",
+        "history_days": 666,
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238280,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238281,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238282,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341546,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238283,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238284,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238285,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238286,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238287,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238288,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341547,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341548,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 6927,
+        "name": "Colaba, Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 18.91,
+        "lon": 72.82,
+        "distance_km": 19.4,
+        "datetime_first_utc": "2019-06-28T05:30:00Z",
+        "datetime_last_utc": "2026-12-17T10:00:00Z",
+        "history_days": 2729,
+        "age_hours": -5.0,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12235921,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235922,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235923,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341960,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12235924,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235925,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235926,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235927,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12235928,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12235929,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341961,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341962,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409469,
+        "name": "Kasarvadavali, Thane - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.26777,
+        "lon": 72.97182,
+        "distance_km": 23.5,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:00:00Z",
+        "history_days": 666,
+        "age_hours": -5.0,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238253,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238254,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238255,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341537,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238256,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238257,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238258,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238259,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238260,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238261,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341538,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341539,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409471,
+        "name": "Sector-2E Kalamboli, Navi Mumbai - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.02579,
+        "lon": 73.10297,
+        "distance_km": 24.3,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:30:00Z",
+        "history_days": 666,
+        "age_hours": -5.5,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238271,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238272,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238273,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341543,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238274,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238275,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238276,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238277,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238278,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238279,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341544,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341545,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      },
+      {
+        "id": 3409478,
+        "name": "Bhayandar West, Mira-Bhayandar - MPCB",
+        "locality": null,
+        "provider": "CPCB",
+        "owner": "Maharashtra Pollution Control Board",
+        "is_monitor": true,
+        "is_mobile": false,
+        "lat": 19.296481,
+        "lon": 72.840923,
+        "distance_km": 24.8,
+        "datetime_first_utc": "2025-02-18T20:15:00Z",
+        "datetime_last_utc": "2026-12-17T10:15:00Z",
+        "history_days": 666,
+        "age_hours": -5.3,
+        "reporting_now": true,
+        "sensors": [
+          {
+            "id": 12238334,
+            "parameter": "co",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238335,
+            "parameter": "no",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238336,
+            "parameter": "no2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 14341561,
+            "parameter": "nox",
+            "units": "ppb"
+          },
+          {
+            "id": 12238337,
+            "parameter": "o3",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238338,
+            "parameter": "pm10",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238339,
+            "parameter": "pm25",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238340,
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "id": 12238341,
+            "parameter": "so2",
+            "units": "\u00b5g/m\u00b3"
+          },
+          {
+            "id": 12238342,
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "id": 14341562,
+            "parameter": "wind_direction",
+            "units": "deg"
+          },
+          {
+            "id": 14341563,
+            "parameter": "wind_speed",
+            "units": "m/s"
+          }
+        ]
+      }
+    ],
+    "hourly_checks": [
+      {
+        "location_id": 8039,
+        "location": "Mumbai",
+        "sensor_id": 23320,
+        "http_status": 200,
+        "hours_returned_30d": 604,
+        "completeness_30d_pct": 83.9,
+        "sample": {
+          "value": 128.0,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 128.0,
+            "q02": 128.0,
+            "q25": 128.0,
+            "median": 128.0,
+            "q75": 128.0,
+            "q98": 128.0,
+            "max": 128.0,
+            "avg": 128.0,
+            "sd": null
+          },
+          "coverage": {
+            "expectedCount": 1,
+            "expectedInterval": "01:00:00",
+            "observedCount": 1,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 6945,
+        "location": "Kurla, Mumbai - MPCB",
+        "sensor_id": 12235834,
+        "http_status": 200,
+        "hours_returned_30d": 617,
+        "completeness_30d_pct": 85.7,
+        "sample": {
+          "value": 78.9,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 64.7,
+            "q02": 65.834,
+            "q25": 78.875,
+            "median": 83.6,
+            "q75": 83.6,
+            "q98": 83.6,
+            "max": 83.6,
+            "avg": 78.875,
+            "sd": 0.0
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409482,
+        "location": "Bandra Kurla Complex, Mumbai - MPCB",
+        "sensor_id": 12238375,
+        "http_status": 200,
+        "hours_returned_30d": 603,
+        "completeness_30d_pct": 83.8,
+        "sample": {
+          "value": 82.6,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 81.44,
+            "q02": 81.44,
+            "q25": 81.44,
+            "median": 82.215,
+            "q75": 83.3975,
+            "q98": 84.5222,
+            "max": 84.62,
+            "avg": 82.6225,
+            "sd": 1.1525840533340692
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 6967,
+        "location": "Sion, Mumbai - MPCB",
+        "sensor_id": 12243930,
+        "http_status": 200,
+        "hours_returned_30d": 366,
+        "completeness_30d_pct": 50.8,
+        "sample": {
+          "value": 43.6,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 41.38,
+            "q02": 41.4772,
+            "q25": 42.595,
+            "median": 44.05,
+            "q75": 45.1,
+            "q98": 45.1,
+            "max": 45.1,
+            "avg": 43.645,
+            "sd": 2.147743001385407
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409328,
+        "location": "Bandra Kurla Complex, Mumbai - IITM",
+        "sensor_id": 12708246,
+        "http_status": 200,
+        "hours_returned_30d": 584,
+        "completeness_30d_pct": 81.1,
+        "sample": {
+          "value": 150.0,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 141.08,
+            "q02": 141.3974,
+            "q25": 145.0475,
+            "median": 150.935,
+            "q75": 155.5,
+            "q98": 155.5,
+            "max": 155.5,
+            "avg": 149.6125,
+            "sd": null
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409486,
+        "location": "Kherwadi_Bandra East, Mumbai - MPCB",
+        "sensor_id": 12238411,
+        "http_status": 200,
+        "hours_returned_30d": 642,
+        "completeness_30d_pct": 89.2,
+        "sample": {
+          "value": 89.9,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 88.17,
+            "q02": 88.17,
+            "q25": 88.17,
+            "median": 89.64,
+            "q75": 91.41,
+            "q98": 92.238,
+            "max": 92.31,
+            "avg": 89.94000000000001,
+            "sd": 2.130070421371077
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 12024,
+        "location": "Chakala-Andheri East, Mumbai - IITM",
+        "sensor_id": 12442196,
+        "http_status": 200,
+        "hours_returned_30d": 596,
+        "completeness_30d_pct": 82.8,
+        "sample": {
+          "value": 99.0,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 97.8,
+            "q02": 97.8,
+            "q25": 97.8,
+            "median": 97.94999999999999,
+            "q75": 99.1,
+            "q98": 101.86,
+            "max": 102.1,
+            "avg": 98.94999999999999,
+            "sd": 2.400694344004099
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409514,
+        "location": "Ghatkopar, Mumbai - BMC",
+        "sensor_id": 12238603,
+        "http_status": 200,
+        "hours_returned_30d": 593,
+        "completeness_30d_pct": 82.4,
+        "sample": {
+          "value": 76.5,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 75.13,
+            "q02": 75.13,
+            "q25": 75.13,
+            "median": 75.13,
+            "q75": 76.5175,
+            "q98": 80.34700000000001,
+            "max": 80.68,
+            "avg": 76.5175,
+            "sd": 3.2042939940024295
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409483,
+        "location": "Chembur, Mumbai - MPCB",
+        "sensor_id": 12238384,
+        "http_status": 200,
+        "hours_returned_30d": 614,
+        "completeness_30d_pct": 85.3,
+        "sample": {
+          "value": 102.0,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 100.04,
+            "q02": 100.04,
+            "q25": 100.04,
+            "median": 100.59,
+            "q75": 102.9375,
+            "q98": 107.8986,
+            "max": 108.33,
+            "avg": 102.3875,
+            "sd": 5.084097756731275
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409511,
+        "location": "Shivaji Nagar, Mumbai - BMC",
+        "sensor_id": 12238576,
+        "http_status": 200,
+        "hours_returned_30d": 618,
+        "completeness_30d_pct": 85.8,
+        "sample": {
+          "value": 67.5,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T12:30:00Z",
+              "local": "2026-11-17T18:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T13:30:00Z",
+              "local": "2026-11-17T19:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 45.53,
+            "q02": 47.2466,
+            "q25": 66.9875,
+            "median": 74.33500000000001,
+            "q75": 74.8225,
+            "q98": 75.6298,
+            "max": 75.7,
+            "avg": 67.475,
+            "sd": 17.090922541903158
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T11:45:00Z",
+              "local": "2026-11-17T17:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T13:30:00Z",
+              "local": "2026-11-17T19:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409329,
+        "location": "Deonar, Mumbai - IITM",
+        "sensor_id": 12236385,
+        "http_status": 200,
+        "hours_returned_30d": 639,
+        "completeness_30d_pct": 88.8,
+        "sample": {
+          "value": 115.0,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 109.1,
+            "q02": 109.598,
+            "q25": 115.325,
+            "median": 117.4,
+            "q75": 117.4,
+            "q98": 117.4,
+            "max": 117.4,
+            "avg": 115.32499999999999,
+            "sd": 0.0
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 6956,
+        "location": "Powai, Mumbai - MPCB",
+        "sensor_id": 12235896,
+        "http_status": 200,
+        "hours_returned_30d": 639,
+        "completeness_30d_pct": 88.8,
+        "sample": {
+          "value": 60.1,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 55.0,
+            "q02": 55.408,
+            "q25": 60.099999999999994,
+            "median": 61.8,
+            "q75": 61.8,
+            "q98": 61.8,
+            "max": 61.8,
+            "avg": 60.099999999999994,
+            "sd": 0.0
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409513,
+        "location": "Sewri, Mumbai - BMC",
+        "sensor_id": 12238594,
+        "http_status": 200,
+        "hours_returned_30d": 654,
+        "completeness_30d_pct": 90.8,
+        "sample": {
+          "value": 91.0,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 90.31,
+            "q02": 90.31,
+            "q25": 90.31,
+            "median": 90.31,
+            "q75": 90.9525,
+            "q98": 92.72579999999999,
+            "max": 92.88,
+            "avg": 90.9525,
+            "sd": 1.4837901918173342
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 6959,
+        "location": "Siddharth Nagar-Worli, Mumbai - IITM",
+        "sensor_id": 12236435,
+        "http_status": 200,
+        "hours_returned_30d": 613,
+        "completeness_30d_pct": 85.1,
+        "sample": {
+          "value": 67.1,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 67.0,
+            "q02": 67.0,
+            "q25": 67.0,
+            "median": 67.05,
+            "q75": 67.125,
+            "q98": 67.194,
+            "max": 67.2,
+            "avg": 67.075,
+            "sd": 0.05773502691895929
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 12039,
+        "location": "Khindipada-Bhandup West, Mumbai - IITM",
+        "sensor_id": 12236394,
+        "http_status": 200,
+        "hours_returned_30d": 637,
+        "completeness_30d_pct": 88.5,
+        "sample": {
+          "value": 98.5,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 87.5,
+            "q02": 88.382,
+            "q25": 98.525,
+            "median": 102.2,
+            "q75": 102.2,
+            "q98": 102.2,
+            "max": 102.2,
+            "avg": 98.52499999999999,
+            "sd": 0.0
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409323,
+        "location": "Worli, Mumbai - MPCB",
+        "sensor_id": 12235914,
+        "http_status": 200,
+        "hours_returned_30d": 647,
+        "completeness_30d_pct": 89.9,
+        "sample": {
+          "value": 73.5,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 73.0,
+            "q02": 73.0,
+            "q25": 73.0,
+            "median": 73.0,
+            "q75": 73.5,
+            "q98": 74.88,
+            "max": 75.0,
+            "avg": 73.5,
+            "sd": 1.0
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409510,
+        "location": "Byculla, Mumbai - BMC",
+        "sensor_id": 12238567,
+        "http_status": 200,
+        "hours_returned_30d": 631,
+        "completeness_30d_pct": 87.6,
+        "sample": {
+          "value": 87.4,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 81.6,
+            "q02": 82.065,
+            "q25": 87.4125,
+            "median": 89.35,
+            "q75": 89.35,
+            "q98": 89.35,
+            "max": 89.35,
+            "avg": 87.4125,
+            "sd": 0.0
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 12040,
+        "location": "Mulund West, Mumbai - MPCB",
+        "sensor_id": 12236481,
+        "http_status": 200,
+        "hours_returned_30d": 532,
+        "completeness_30d_pct": 73.9,
+        "sample": {
+          "value": 95.0,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 87.36,
+            "q02": 87.9744,
+            "q25": 95.03999999999999,
+            "median": 97.6,
+            "q75": 97.6,
+            "q98": 97.6,
+            "max": 97.6,
+            "avg": 95.03999999999999,
+            "sd": 0.0
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409479,
+        "location": "Mindspace-Malad West, Mumbai - MPCB",
+        "sensor_id": 12238348,
+        "http_status": 200,
+        "hours_returned_30d": 608,
+        "completeness_30d_pct": 84.4,
+        "sample": {
+          "value": 56.9,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 51.67,
+            "q02": 52.0858,
+            "q25": 56.8675,
+            "median": 58.6,
+            "q75": 58.6,
+            "q98": 58.6,
+            "max": 58.6,
+            "avg": 56.8675,
+            "sd": 0.0
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 6943,
+        "location": "Mahape, Navi Mumbai - MPCB",
+        "sensor_id": 12235905,
+        "http_status": 200,
+        "hours_returned_30d": 526,
+        "completeness_30d_pct": 73.1,
+        "sample": {
+          "value": 35.3,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 33.6,
+            "q02": 33.7248,
+            "q25": 35.16,
+            "median": 35.84,
+            "q75": 36.0,
+            "q98": 36.0,
+            "max": 36.0,
+            "avg": 35.32,
+            "sd": 0.0
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409477,
+        "location": "Kopripada-Vashi, Navi Mumbai - MPCB",
+        "sensor_id": 12238330,
+        "http_status": 200,
+        "hours_returned_30d": 607,
+        "completeness_30d_pct": 84.3,
+        "sample": {
+          "value": 59.9,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 43.93,
+            "q02": 44.5834,
+            "q25": 52.0975,
+            "median": 62.61,
+            "q75": 70.4,
+            "q98": 70.4,
+            "max": 70.4,
+            "avg": 59.8875,
+            "sd": 8.995117193974371
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409487,
+        "location": "Sanpada, Navi Mumbai - MPCB",
+        "sensor_id": 12243949,
+        "http_status": 200,
+        "hours_returned_30d": 644,
+        "completeness_30d_pct": 89.4,
+        "sample": {
+          "value": 68.6,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 68.24,
+            "q02": 68.24,
+            "q25": 68.24,
+            "median": 68.24,
+            "q75": 68.595,
+            "q98": 69.5748,
+            "max": 69.66,
+            "avg": 68.595,
+            "sd": 1.0040916292849087
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 11611,
+        "location": "Malad West, Mumbai - IITM",
+        "sensor_id": 12236426,
+        "http_status": 200,
+        "hours_returned_30d": 608,
+        "completeness_30d_pct": 84.4,
+        "sample": {
+          "value": 79.9,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 78.9,
+            "q02": 78.9,
+            "q25": 78.9,
+            "median": 79.6,
+            "q75": 80.55,
+            "q98": 81.24,
+            "max": 81.3,
+            "avg": 79.85,
+            "sd": 0.0
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409322,
+        "location": "Pimpleshwar Mandir, Thane - MPCB",
+        "sensor_id": 12235644,
+        "http_status": 200,
+        "hours_returned_30d": 578,
+        "completeness_30d_pct": 80.3,
+        "sample": {
+          "value": 10.4,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 9.11,
+            "q02": 9.1836,
+            "q25": 10.03,
+            "median": 10.95,
+            "q75": 11.01,
+            "q98": 11.0652,
+            "max": 11.07,
+            "avg": 10.376666666666667,
+            "sd": 1.3010764773832473
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 3,
+            "observedInterval": "00:45:00",
+            "percentComplete": 75.0,
+            "percentCoverage": 75.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:15:00Z",
+              "local": "2026-11-17T10:45:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409512,
+        "location": "Kandivali West, Mumbai - BMC",
+        "sensor_id": 12238585,
+        "http_status": 200,
+        "hours_returned_30d": 648,
+        "completeness_30d_pct": 90.0,
+        "sample": {
+          "value": 72.8,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 72.8,
+            "q02": 72.8,
+            "q25": 72.8,
+            "median": 72.8,
+            "q75": 72.8,
+            "q98": 72.8,
+            "max": 72.8,
+            "avg": 72.8,
+            "sd": 0.0
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 6965,
+        "location": "Borivali East, Mumbai - MPCB",
+        "sensor_id": 12252658,
+        "http_status": 200,
+        "hours_returned_30d": 562,
+        "completeness_30d_pct": 78.1,
+        "sample": {
+          "value": 59.1,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 58.2,
+            "q02": 58.2672,
+            "q25": 59.04,
+            "median": 59.36,
+            "q75": 59.4,
+            "q98": 59.4,
+            "max": 59.4,
+            "avg": 59.08,
+            "sd": 0.7919595949289364
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 11606,
+        "location": "Borivali East, Mumbai - IITM",
+        "sensor_id": 12236418,
+        "http_status": 200,
+        "hours_returned_30d": 628,
+        "completeness_30d_pct": 87.2,
+        "sample": {
+          "value": 76.6,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 73.6,
+            "q02": 73.702,
+            "q25": 74.875,
+            "median": 77.0,
+            "q75": 78.7,
+            "q98": 78.7,
+            "max": 78.7,
+            "avg": 76.575,
+            "sd": null
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409476,
+        "location": "CBD Belapur, Belapur - MPCB",
+        "sensor_id": 12238321,
+        "http_status": 200,
+        "hours_returned_30d": 633,
+        "completeness_30d_pct": 87.9,
+        "sample": {
+          "value": 24.2,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 22.25,
+            "q02": 22.406,
+            "q25": 24.200000000000003,
+            "median": 24.85,
+            "q75": 24.85,
+            "q98": 24.85,
+            "max": 24.85,
+            "avg": 24.200000000000003,
+            "sd": 0.0
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409472,
+        "location": "Upvan Fort, Thane - MPCB",
+        "sensor_id": 12238285,
+        "http_status": 200,
+        "hours_returned_30d": 628,
+        "completeness_30d_pct": 87.2,
+        "sample": {
+          "value": 95.8,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 94.25,
+            "q02": 94.3712,
+            "q25": 95.765,
+            "median": 96.27,
+            "q75": 96.27,
+            "q98": 96.27,
+            "max": 96.27,
+            "avg": 95.76499999999999,
+            "sd": 1.0100000000000002
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 6927,
+        "location": "Colaba, Mumbai - MPCB",
+        "sensor_id": 12235926,
+        "http_status": 200,
+        "hours_returned_30d": 643,
+        "completeness_30d_pct": 89.3,
+        "sample": {
+          "value": 44.0,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 41.0,
+            "q02": 41.12,
+            "q25": 42.5,
+            "median": 44.5,
+            "q75": 46.0,
+            "q98": 46.0,
+            "max": 46.0,
+            "avg": 44.0,
+            "sd": 0.0
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409469,
+        "location": "Kasarvadavali, Thane - MPCB",
+        "sensor_id": 12238258,
+        "http_status": 200,
+        "hours_returned_30d": 545,
+        "completeness_30d_pct": 75.7,
+        "sample": {
+          "value": 57.2,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 57.02,
+            "q02": 57.02,
+            "q25": 57.02,
+            "median": 57.02,
+            "q75": 57.215,
+            "q98": 57.7532,
+            "max": 57.8,
+            "avg": 57.215,
+            "sd": 0.45033320996790055
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409471,
+        "location": "Sector-2E Kalamboli, Navi Mumbai - MPCB",
+        "sensor_id": 12238276,
+        "http_status": 200,
+        "hours_returned_30d": 632,
+        "completeness_30d_pct": 87.8,
+        "sample": {
+          "value": 52.0,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 51.04,
+            "q02": 51.0538,
+            "q25": 51.212500000000006,
+            "median": 52.025000000000006,
+            "q75": 52.78,
+            "q98": 52.78,
+            "max": 52.78,
+            "avg": 51.9675,
+            "sd": 0.8717989064763296
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      },
+      {
+        "location_id": 3409478,
+        "location": "Bhayandar West, Mira-Bhayandar - MPCB",
+        "sensor_id": 12238339,
+        "http_status": 200,
+        "hours_returned_30d": 601,
+        "completeness_30d_pct": 83.5,
+        "sample": {
+          "value": 60.1,
+          "flagInfo": {
+            "hasFlags": false
+          },
+          "parameter": {
+            "id": 2,
+            "name": "pm25",
+            "units": "\u00b5g/m\u00b3",
+            "displayName": null
+          },
+          "period": {
+            "label": "1hour",
+            "interval": "01:00:00",
+            "datetimeFrom": {
+              "utc": "2026-11-17T04:30:00Z",
+              "local": "2026-11-17T10:00:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          },
+          "coordinates": null,
+          "summary": {
+            "min": 58.92,
+            "q02": 58.92,
+            "q25": 58.92,
+            "median": 59.375,
+            "q75": 60.57,
+            "q98": 62.6124,
+            "max": 62.79,
+            "avg": 60.11500000000001,
+            "sd": null
+          },
+          "coverage": {
+            "expectedCount": 4,
+            "expectedInterval": "01:00:00",
+            "observedCount": 4,
+            "observedInterval": "01:00:00",
+            "percentComplete": 100.0,
+            "percentCoverage": 100.0,
+            "datetimeFrom": {
+              "utc": "2026-11-17T03:45:00Z",
+              "local": "2026-11-17T09:15:00+05:30"
+            },
+            "datetimeTo": {
+              "utc": "2026-11-17T05:30:00Z",
+              "local": "2026-11-17T11:00:00+05:30"
+            }
+          }
+        }
+      }
+    ]
   },
   "open_meteo": {
     "source": "open_meteo",
     "status": "ok",
     "http_status": 200,
-    "latency_ms": 616,
+    "latency_ms": 565,
     "grid_point": {
       "lat": 19.086115,
       "lon": 72.85291,
@@ -69,7 +6666,7 @@
     "archive_checks": [
       {
         "label": "one_year_ago",
-        "date": "2025-12-15",
+        "date": "2025-12-17",
         "http_status": 200,
         "hours": 24,
         "null_counts": {
@@ -83,7 +6680,7 @@
       },
       {
         "label": "three_days_ago",
-        "date": "2026-12-12",
+        "date": "2026-12-14",
         "http_status": 200,
         "hours": 24,
         "null_counts": {
@@ -97,7 +6694,7 @@
       },
       {
         "label": "eight_days_ago",
-        "date": "2026-12-07",
+        "date": "2026-12-09",
         "http_status": 200,
         "hours": 24,
         "null_counts": {
@@ -111,5 +6708,306 @@
       }
     ]
   },
-  "mapping": []
+  "mapping": [
+    {
+      "cpcb_station": "Bandra Kurla Complex, Mumbai - IITM",
+      "operator": "IITM",
+      "cpcb_lat": 19.053536,
+      "cpcb_lon": 72.84643,
+      "openaq_location_id": "11602",
+      "openaq_name": "Bandra Kurla Complex, Mumbai - IITM",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Bandra Kurla Complex, Mumbai - MPCB",
+      "operator": "MPCB",
+      "cpcb_lat": 19.065931,
+      "cpcb_lon": 72.862131,
+      "openaq_location_id": "3409482",
+      "openaq_name": "Bandra Kurla Complex, Mumbai - MPCB",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Borivali East, Mumbai - IITM",
+      "operator": "IITM",
+      "cpcb_lat": 19.23241,
+      "cpcb_lon": 72.86895,
+      "openaq_location_id": "11606",
+      "openaq_name": "Borivali East, Mumbai - IITM",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Borivali East, Mumbai - MPCB",
+      "operator": "MPCB",
+      "cpcb_lat": 19.2243333,
+      "cpcb_lon": 72.8658113,
+      "openaq_location_id": "6965",
+      "openaq_name": "Borivali East, Mumbai - MPCB",
+      "distance_m": 380,
+      "name_score": 100,
+      "confidence": "medium",
+      "reason": "names agree, 300 m-1 km apart"
+    },
+    {
+      "cpcb_station": "Byculla, Mumbai - BMC",
+      "operator": "BMC",
+      "cpcb_lat": 18.9767,
+      "cpcb_lon": 72.838,
+      "openaq_location_id": "3409510",
+      "openaq_name": "Byculla, Mumbai - BMC",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Chakala-Andheri East, Mumbai - IITM",
+      "operator": "IITM",
+      "cpcb_lat": 19.11074,
+      "cpcb_lon": 72.86084,
+      "openaq_location_id": "12024",
+      "openaq_name": "Chakala-Andheri East, Mumbai - IITM",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Chembur, Mumbai - MPCB",
+      "operator": "MPCB",
+      "cpcb_lat": 19.0364585,
+      "cpcb_lon": 72.8954371,
+      "openaq_location_id": "3409483",
+      "openaq_name": "Chembur, Mumbai - MPCB",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Colaba, Mumbai - MPCB",
+      "operator": "MPCB",
+      "cpcb_lat": 18.91,
+      "cpcb_lon": 72.82,
+      "openaq_location_id": "6927",
+      "openaq_name": "Colaba, Mumbai - MPCB",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Deonar, Mumbai - IITM",
+      "operator": "IITM",
+      "cpcb_lat": 19.04946,
+      "cpcb_lon": 72.923,
+      "openaq_location_id": "11604",
+      "openaq_name": "Deonar, Mumbai - IITM",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Ghatkopar, Mumbai - BMC",
+      "operator": "BMC",
+      "cpcb_lat": 19.083694,
+      "cpcb_lon": 72.920967,
+      "openaq_location_id": "3409514",
+      "openaq_name": "Ghatkopar, Mumbai - BMC",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Kandivali West, Mumbai - BMC",
+      "operator": "BMC",
+      "cpcb_lat": 19.215859,
+      "cpcb_lon": 72.831718,
+      "openaq_location_id": "3409512",
+      "openaq_name": "Kandivali West, Mumbai - BMC",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Kherwadi_Bandra East, Mumbai - MPCB",
+      "operator": "MPCB",
+      "cpcb_lat": 19.0632143,
+      "cpcb_lon": 72.8456324,
+      "openaq_location_id": "3409486",
+      "openaq_name": "Kherwadi_Bandra East, Mumbai - MPCB",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Khindipada-Bhandup West, Mumbai - IITM",
+      "operator": "IITM",
+      "cpcb_lat": 19.1653323,
+      "cpcb_lon": 72.922099,
+      "openaq_location_id": "12039",
+      "openaq_name": "Khindipada-Bhandup West, Mumbai - IITM",
+      "distance_m": 659,
+      "name_score": 100,
+      "confidence": "medium",
+      "reason": "names agree, 300 m-1 km apart"
+    },
+    {
+      "cpcb_station": "Kurla, Mumbai - MPCB",
+      "operator": "MPCB",
+      "cpcb_lat": 19.0863,
+      "cpcb_lon": 72.8888,
+      "openaq_location_id": "6945",
+      "openaq_name": "Kurla, Mumbai - MPCB",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Malad West, Mumbai - IITM",
+      "operator": "IITM",
+      "cpcb_lat": 19.19709,
+      "cpcb_lon": 72.82204,
+      "openaq_location_id": "11611",
+      "openaq_name": "Malad West, Mumbai - IITM",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Mazgaon, Mumbai - IITM",
+      "operator": "IITM",
+      "cpcb_lat": 18.96702,
+      "cpcb_lon": 72.84214,
+      "openaq_location_id": "60661",
+      "openaq_name": "Siddharth Nagar-Worli, Mumbai - IITM",
+      "distance_m": 4720,
+      "name_score": 29,
+      "confidence": "review",
+      "reason": "no candidate within 300 m with a matching name"
+    },
+    {
+      "cpcb_station": "Mindspace-Malad West, Mumbai - MPCB",
+      "operator": "MPCB",
+      "cpcb_lat": 19.1878657,
+      "cpcb_lon": 72.8304069,
+      "openaq_location_id": "3409479",
+      "openaq_name": "Mindspace-Malad West, Mumbai - MPCB",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Mulund West, Mumbai - MPCB",
+      "operator": "MPCB",
+      "cpcb_lat": 19.175,
+      "cpcb_lon": 72.9419,
+      "openaq_location_id": "12040",
+      "openaq_name": "Mulund West, Mumbai - MPCB",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Navy Nagar-Colaba, Mumbai - IITM",
+      "operator": "IITM",
+      "cpcb_lat": 18.897756,
+      "cpcb_lon": 72.81332,
+      "openaq_location_id": null,
+      "openaq_name": null,
+      "distance_m": null,
+      "name_score": 0,
+      "confidence": "review",
+      "reason": "no candidate within 5 km"
+    },
+    {
+      "cpcb_station": "Powai, Mumbai - MPCB",
+      "operator": "MPCB",
+      "cpcb_lat": 19.1375,
+      "cpcb_lon": 72.915056,
+      "openaq_location_id": "6956",
+      "openaq_name": "Powai, Mumbai - MPCB",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Sewri, Mumbai - BMC",
+      "operator": "BMC",
+      "cpcb_lat": 19.000084,
+      "cpcb_lon": 72.85673,
+      "openaq_location_id": "3409513",
+      "openaq_name": "Sewri, Mumbai - BMC",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Shivaji Nagar, Mumbai - BMC",
+      "operator": "BMC",
+      "cpcb_lat": 19.060498,
+      "cpcb_lon": 72.923356,
+      "openaq_location_id": "3409511",
+      "openaq_name": "Shivaji Nagar, Mumbai - BMC",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Siddharth Nagar-Worli, Mumbai - IITM",
+      "operator": "IITM",
+      "cpcb_lat": 19.000083,
+      "cpcb_lon": 72.813993,
+      "openaq_location_id": "6959",
+      "openaq_name": "Siddharth Nagar-Worli, Mumbai - IITM",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Sion, Mumbai - MPCB",
+      "operator": "MPCB",
+      "cpcb_lat": 19.047,
+      "cpcb_lon": 72.8746,
+      "openaq_location_id": "6967",
+      "openaq_name": "Sion, Mumbai - MPCB",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    },
+    {
+      "cpcb_station": "Worli, Mumbai - MPCB",
+      "operator": "MPCB",
+      "cpcb_lat": 18.9936162,
+      "cpcb_lon": 72.8128113,
+      "openaq_location_id": "3409323",
+      "openaq_name": "Worli, Mumbai - MPCB",
+      "distance_m": 0,
+      "name_score": 100,
+      "confidence": "high",
+      "reason": "within 300 m, names agree"
+    }
+  ]
 }

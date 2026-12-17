@@ -56,7 +56,7 @@ PARSED = T.StructType(
             n,
             T.DoubleType() if n in _DOUBLE
             else T.ArrayType(T.StringType()) if n in _ARRAY
-            else T.TimestampType() if n == "observed_hour"
+            else T.TimestampType() if n in ("observed_hour", "last_seen")
             else T.StringType(),
         )
         for n in PARSED_FIELDS
@@ -108,11 +108,12 @@ class SparkEngine:
         w = Window.partitionBy("_source", "source_station_id").orderBy(F.desc("_ingested_at"))
         rows = (
             cat.withColumn("_rn", F.row_number().over(w)).where("_rn = 1")
-            .select("_source", "source_station_id", "station_name", "lat", "lon").collect()
+            .select("_source", "source_station_id", "station_name", "lat", "lon", "last_seen")
+            .collect()
         )  # fmt: skip
         return [
             Station(r._source, r.source_station_id, r.station_name or r.source_station_id,
-                    r.lat, r.lon)
+                    r.lat, r.lon, r.last_seen)
             for r in rows
         ]  # fmt: skip
 

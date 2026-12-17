@@ -70,7 +70,8 @@ class PandasEngine:
             Station(r["_source"], r["source_station_id"],
                     r["station_name"] or r["source_station_id"],
                     None if pd.isna(r["lat"]) else r["lat"],
-                    None if pd.isna(r["lon"]) else r["lon"])
+                    None if pd.isna(r["lon"]) else r["lon"],
+                    _ts(r["last_seen"]))
             for r in cat.to_dict("records")
         ]  # fmt: skip
 
@@ -119,3 +120,7 @@ class PandasEngine:
             quarantine=q[QUARANTINE_COLS].reset_index(drop=True),
             counts=counts,
         )
+
+
+def _ts(v: object) -> datetime | None:
+    return None if v is None or pd.isna(v) else pd.Timestamp(v).to_pydatetime()  # type: ignore[arg-type]

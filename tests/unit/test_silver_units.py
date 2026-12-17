@@ -31,7 +31,9 @@ class TestConform:
         r = c.parse_cpcb(cpcb())
         # 10:00 IST ends the 09:00-10:00 IST hour = 03:30-04:30 UTC -> floor 04:00, minus 1 h
         assert r["observed_hour"] == datetime(2026, 12, 15, 3, tzinfo=UTC)
-        assert (r["pollutant"], r["value"], r["unit"], r["reasons"]) == ("pm25", 61.0, "ug/m3", [])
+        # data.gov.in publishes sub-indices, not concentrations (verified against OpenAQ)
+        assert (r["pollutant"], r["value"], r["unit"], r["reasons"]) == (
+            "pm25", 61.0, "aqi_subindex", [])  # fmt: skip
 
     @pytest.mark.parametrize(
         ("kw", "reason"),
@@ -118,8 +120,19 @@ class TestFlags:
         assert not any("spike" in f for f in out["flags"])
 
 
-def st(source, sid, name, lat, lon):
-    return Station(source, sid, name, lat, lon)
+def st(source, sid, name, lat, lon, last_seen=None):
+    return Station(source, sid, name, lat, lon, last_seen)
+
+
+def test_cpcb_subindex_capped_at_500():
+    assert c.parse_cpcb(cpcb(avg_value="480", max_value="500"))["reasons"] == []
+    assert "above_plausible_max" in c.parse_cpcb(cpcb(avg_value="501", max_value="501"))["reasons"]
+
+
+def test_openaq_location_keeps_last_seen():
+    r = c.parse_openaq_location({"id": 7, "name": "x", "coordinates": {},
+                                 "datetimeLast": {"utc": "2026-12-17T10:00:00Z"}})  # fmt: skip
+    assert r["last_seen"].isoformat() == "2026-12-17T10:00:00+00:00"
 
 
 class TestResolveStations:
@@ -133,6 +146,34 @@ class TestResolveStations:
         assert by[("cpcb", "Colaba, Mumbai - MPCB")].station_key == "colaba-mumbai-mpcb"
         assert by[("openaq", "101")].station_key == "colaba-mumbai-mpcb"
         assert by[("openaq", "101")].match_confidence == "high"
+
+    @pytest.mark.parametrize("live_first", [True, False])
+    def test_live_feed_wins_over_retired_duplicate(self, live_first):
+        # OpenAQ lists BKC twice: a retired caaqm feed and the live CPCB one, same name+coords
+        from datetime import UTC, datetime
+
+        name = "Bandra Kurla Complex, Mumbai - IITM"
+        live = st("openaq", "3409328", name, 19.0535, 72.8464, datetime(2026, 12, 17, tzinfo=UTC))
+        old = st("openaq", "11602", name, 19.0535, 72.8464, datetime(2024, 3, 1, tzinfo=UTC))
+        feeds = [live, old] if live_first else [old, live]
+        rows = resolve_stations([st("cpcb", name, name, 19.0535, 72.8464), *feeds], [])
+        by = {r.source_station_id: r for r in rows}
+        assert by["3409328"].station_key == "bandra-kurla-complex-mumbai-iitm"
+        assert by["11602"].station_key == "openaq-11602"
+
+    def test_retired_feed_cannot_take_an_anchor_already_held(self):
+        # run 1: live feed merges; run 2: the retired twin is re-resolved and must not merge
+        from datetime import UTC, datetime
+
+        name = "Deonar, Mumbai - IITM"
+        cp = st("cpcb", name, name, 19.0495, 72.923)
+        live = st("openaq", "3409329", name, 19.0495, 72.923, datetime(2026, 12, 17, tzinfo=UTC))
+        old = st("openaq", "11604", name, 19.0495, 72.923, datetime(2024, 3, 1, tzinfo=UTC))
+        first = resolve_stations([cp, live], [])
+        second = resolve_stations([cp, live, old], first)
+        o = next(r for r in second if r.source_station_id == "11604")
+        assert o.station_key == "openaq-11604" and o.match_confidence == "review"
+        assert "already mapped to openaq 3409329" in o.match_reason
 
     def test_weak_match_keeps_own_key_with_candidate(self):
         rows = resolve_stations(

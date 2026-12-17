@@ -73,6 +73,9 @@ class CheckResult:
 
 _MAX_VALUES = ", ".join(f"('{p}', {v})" for p, v in MAX_PLAUSIBLE.items())
 _LAST_24H = "observed_hour > %(as_of)s - interval '24 hours' AND observed_hour <= %(as_of)s"
+# CPCB rows are smoothed 24 h sub-indices: flat runs are normal there, so stuck/spike rates
+# are measured on concentrations only.
+_CONC = "unit <> 'aqi_subindex'"
 
 
 def freshness_check(source: str) -> Check:
@@ -95,7 +98,8 @@ SILVER_CHECKS: tuple[Check, ...] = (
         "value_range", "silver.readings_hourly", "critical",
         f"""SELECT count(*) FROM silver.readings_hourly r
             JOIN (VALUES {_MAX_VALUES}) AS m(pollutant, max_v) USING (pollutant)
-            WHERE r.value < 0 OR r.value > m.max_v""",
+            WHERE r.value < 0
+               OR r.value > CASE WHEN r.unit = 'aqi_subindex' THEN 500 ELSE m.max_v END""",
         "<=", 0, description="readings outside physical limits that escaped quarantine",
     ),
     Check(
@@ -130,13 +134,13 @@ SILVER_CHECKS: tuple[Check, ...] = (
     Check(
         "stuck_rate_pct", "silver.readings_hourly", "warn",
         f"""SELECT 100.0 * count(*) FILTER (WHERE 'stuck' = ANY(flags)) / nullif(count(*), 0)
-            FROM silver.readings_hourly WHERE {_LAST_24H}""",
+            FROM silver.readings_hourly WHERE {_LAST_24H} AND {_CONC}""",
         "<=", 10.0, description="% of last-24h readings flagged stuck",
     ),
     Check(
         "spike_rate_pct", "silver.readings_hourly", "warn",
         f"""SELECT 100.0 * count(*) FILTER (WHERE 'spike' = ANY(flags)) / nullif(count(*), 0)
-            FROM silver.readings_hourly WHERE {_LAST_24H}""",
+            FROM silver.readings_hourly WHERE {_LAST_24H} AND {_CONC}""",
         "<=", 5.0, description="% of last-24h readings flagged spike",
     ),
     Check(
@@ -188,6 +192,14 @@ MART_CHECKS: tuple[Check, ...] = (
         """SELECT abs((SELECT count(*) FROM silver.readings_hourly)
                     - (SELECT count(*) FROM marts.fact_readings_hourly))""",
         "<=", 0, description="the incremental fact must mirror silver exactly",
+    ),
+    Check(
+        "aqi_vs_cpcb_published", "marts.fact_aqi_crosscheck", "warn",
+        """SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY abs_diff)
+             FROM marts.fact_aqi_crosscheck
+            WHERE observed_hour > %(as_of)s - interval '48 hours'""",
+        "<=", 25.0,
+        description="median |our AQI - CPCB's published AQI| over 48 h (NULL = no overlap)",
     ),
 )  # fmt: skip
 
