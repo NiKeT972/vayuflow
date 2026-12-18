@@ -153,8 +153,10 @@ services:
     volumes:
       - kafka-data:/var/lib/kafka/data
     healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
-      interval: 10s
+      # A plain TCP check: the kafka-*.sh tools start a whole JVM, ~2 cores for a second
+      # on every probe. The broker only opens 9092 once it is ready to serve.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9092"]
+      interval: 15s
       timeout: 10s
       retries: 12
       start_period: 20s
