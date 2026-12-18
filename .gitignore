@@ -19,6 +19,7 @@ build/
 data/lake/
 data/checkpoints/
 data/replay/
+data/bench/
 docs/probe_raw/
 
 # dbt

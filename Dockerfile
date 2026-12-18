@@ -5,11 +5,21 @@
 #
 # Behind a TLS-intercepting proxy/antivirus, pass its root CA as a build secret (not a
 # layer):  docker build --secret id=extra_ca,src=proxy-root.pem .
-FROM python:3.11-slim
+#
+# The Spark variant (--profile spark) builds the same file with
+# EXTRAS=streaming,spark and WITH_JAVA=1. Debian 12 is pinned because it ships Java 17,
+# the newest Java that Spark 3.5 supports (Debian 13 only has 21).
+FROM python:3.11-slim-bookworm
+
+ARG EXTRAS=streaming
+ARG WITH_JAVA=0
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_DEFAULT_TIMEOUT=180 PIP_RETRIES=5
 
+RUN if [ "$WITH_JAVA" = "1" ]; then \
+      apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless procps \
+      && rm -rf /var/lib/apt/lists/*; fi
 RUN useradd --create-home --uid 10001 vayu
 WORKDIR /app
 
@@ -30,7 +40,7 @@ RUN chmod +x /usr/local/bin/pipx-ca
 COPY pyproject.toml README.md ./
 RUN --mount=type=secret,id=extra_ca,required=false \
     mkdir -p src/vayuflow && touch src/vayuflow/__init__.py \
-    && pipx-ca install -e ".[streaming]" && rm -rf src
+    && pipx-ca install -e ".[${EXTRAS}]" && rm -rf src
 
 COPY src ./src
 COPY sql ./sql

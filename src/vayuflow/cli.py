@@ -112,6 +112,40 @@ def cmd_bench(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_bench_engines(args: argparse.Namespace) -> int:
+    """pandas vs Spark on the real lake, one engine per process (run in the spark container)."""
+    import time
+
+    from vayuflow import bench_engines
+    from vayuflow.storage import postgres
+
+    if args.compare:
+        result = bench_engines.compare_runs(args.out, args.work_dir)
+        return 0 if all(not v for v in result["agreement"].values()) else 1
+
+    s = get_settings()
+    t = time.perf_counter()
+    if args.engines == "spark":
+        from vayuflow.transform.silver_spark import SparkEngine
+
+        engine: object = SparkEngine()
+    elif args.engines == "pandas":
+        from vayuflow.transform.silver_pandas import PandasEngine
+
+        engine = PandasEngine()
+    else:
+        raise SystemExit("--engines must be pandas or spark (one per process)")
+    startup = round(time.perf_counter() - t, 2)
+    end = _parse_hour(args.end) if args.end else floor_hour(utc_now()).replace(hour=0)
+    days = [int(d) for d in args.days.split(",")]
+    with postgres.connect(s.postgres_dsn) as conn:
+        bench_engines.run(conn, s.lake_root, days, args.engines, engine,  # type: ignore[arg-type]
+                          end=end, out_dir=args.out, work_dir=args.work_dir,
+                          startup_s=startup)  # fmt: skip
+        conn.rollback()  # read-only: nothing to keep
+    return 0
+
+
 def cmd_bench_compare(args: argparse.Namespace) -> int:
     from vayuflow.bench import compare
 
@@ -308,6 +342,15 @@ def main(argv: list[str] | None = None) -> int:
     bc.add_argument("a")
     bc.add_argument("b")
     bc.set_defaults(func=cmd_bench_compare)
+
+    be = sub.add_parser("bench-engines", help="silver transform: pandas vs Spark, real lake")
+    be.add_argument("--days", default="1,7,30,90", help="window sizes, ending at --end")
+    be.add_argument("--engines", default="pandas", help="pandas or spark (one per process)")
+    be.add_argument("--compare", action="store_true", help="compare the saved outputs")
+    be.add_argument("--work-dir", default="data/bench", help="where each run's output is saved")
+    be.add_argument("--end", help="window end (UTC hour); default today 00:00 UTC")
+    be.add_argument("--out", default="docs/perf")
+    be.set_defaults(func=cmd_bench_engines)
 
     se = sub.add_parser("status-export", help="write status-page/public/status.json")
     se.add_argument("--deploy", action="store_true", help="then deploy to Vercel (VERCEL_TOKEN)")

@@ -113,6 +113,7 @@ vayuflow serve                                        # schedules: hourly + dail
 | `docker compose --profile app up -d` | Run the pipeline itself in a container |
 
 | `vayuflow stream init` / `alerts` / `replay` / `lag` | The Kafka streaming path ([docs](docs/streaming.md)) |
+| `docker compose --profile spark run --rm spark bench-engines --engines spark` | Spark silver engine and the pandas-vs-Spark benchmark ([docs](docs/spark.md)) |
 
 Kafka (`--profile streaming`) and Spark (`--profile spark`) are optional profiles. The core
 stack runs without them.
@@ -144,7 +145,7 @@ tests/          unit · integration (embedded Postgres) · idempotency
 
 ## Testing and CI
 
-`pytest` runs 89 tests: unit, idempotency, and integration tests against an embedded
+`pytest` runs 94 tests: unit, idempotency, and integration tests against an embedded
 Postgres 16 (pgserver) and mongomock. No API keys are needed; the Kafka tests use a
 real broker (a CI service container, or `--profile streaming` locally) and skip without one.
 

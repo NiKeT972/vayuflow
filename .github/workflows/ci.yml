@@ -58,12 +58,35 @@ jobs:
         run: pip install -e ".[dev]"
       # Unit, idempotency and integration tests. Postgres is pgserver (embedded PG16) and
       # Mongo is mongomock, so CI needs no API keys. Kafka is the service container above.
-      # Live-API and Spark tests are opt-in and skip here.
+      # Live-API tests are opt-in and skip here; Spark has its own job below.
       - name: Test
         run: pytest -q --cov=vayuflow --cov-report=term-missing:skip-covered
         env:
           LOG_LEVEL: WARNING
           KAFKA_BOOTSTRAP: localhost:9092
+
+  # The Spark engine must give the same silver output as pandas. Runners ship Java 17.
+  spark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: pip install -e ".[dev,spark]"
+      - name: Spark matches pandas
+        run: pytest -q -m spark tests/integration/test_silver.py
+        env:
+          LOG_LEVEL: WARNING
+          VAYUFLOW_RUN_SPARK: "1"
 
   docker:
     runs-on: ubuntu-latest
@@ -71,5 +94,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build pipeline image
         run: docker build -t vayuflow:ci .
+      - name: Build Spark image (Java 17 + PySpark)
+        run: docker build --build-arg EXTRAS=streaming,spark --build-arg WITH_JAVA=1 -t vayuflow-spark:ci .
+      - name: Spark image smoke
+        run: docker run --rm --entrypoint python vayuflow-spark:ci -c "from vayuflow.transform.silver_spark import get_spark; print(get_spark().range(3).count())"
       - name: Smoke
         run: docker run --rm vayuflow:ci --help

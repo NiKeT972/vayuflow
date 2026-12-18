@@ -6,14 +6,14 @@ Spark window functions over the same thresholds. Output is handed back as pandas
 silver batch is an hour or a day (thousands of rows), and the Postgres load is a COPY.
 
 At Mumbai's volume (~25 stations x 7 pollutants x 24 h) Spark is overhead, not speed. It is
-here to show the job scales out unchanged: see docs/architecture.md (Phase 7).
+here to show the job runs unchanged on Spark; measured against pandas in docs/spark.md.
 """
 
 from __future__ import annotations
 
 import os
 import sys
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -106,14 +106,18 @@ class SparkEngine:
             & F.col("source_station_id").isNotNull()
         )
         w = Window.partitionBy("_source", "source_station_id").orderBy(F.desc("_ingested_at"))
+        # collect() turns timestamps into *naive* datetimes in the driver's local zone; the
+        # rest of the pipeline is UTC-aware. Going through epoch seconds is exact anywhere.
         rows = (
             cat.withColumn("_rn", F.row_number().over(w)).where("_rn = 1")
-            .select("_source", "source_station_id", "station_name", "lat", "lon", "last_seen")
+            .select("_source", "source_station_id", "station_name", "lat", "lon",
+                    F.unix_timestamp("last_seen").alias("last_seen_s"))
             .collect()
         )  # fmt: skip
         return [
             Station(r._source, r.source_station_id, r.station_name or r.source_station_id,
-                    r.lat, r.lon, r.last_seen)
+                    r.lat, r.lon,
+                    None if r.last_seen_s is None else datetime.fromtimestamp(r.last_seen_s, UTC))
             for r in rows
         ]  # fmt: skip
 
@@ -197,7 +201,8 @@ class SparkEngine:
             quarantine=_to_pandas(q.select(*QUARANTINE_COLS)),
             counts=counts,
         )
-        parsed.unpersist()
+        for cached in (r, w, df, parsed):  # all four were cached; release them all
+            cached.unpersist()
         return out
 
     def _series_flags(self, batch: DataFrame, history: pd.DataFrame | None) -> DataFrame:

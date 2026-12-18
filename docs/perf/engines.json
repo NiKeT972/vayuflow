@@ -1,0 +1,97 @@
+{
+  "timings": [
+    {
+      "engine": "pandas",
+      "days": 7,
+      "bronze_rows": 18455,
+      "readings": 18329,
+      "parse_s": 9.75,
+      "finish_s": 0.43,
+      "total_s": 10.18,
+      "measured_at": "2026-12-18T07:22:59+00:00"
+    },
+    {
+      "engine": "pandas",
+      "days": 30,
+      "bronze_rows": 128919,
+      "readings": 109745,
+      "parse_s": 26.17,
+      "finish_s": 2.22,
+      "total_s": 28.39,
+      "measured_at": "2026-12-18T07:23:28+00:00"
+    },
+    {
+      "engine": "pandas",
+      "days": 90,
+      "bronze_rows": 342309,
+      "readings": 230279,
+      "parse_s": 65.77,
+      "finish_s": 6.0,
+      "total_s": 71.76,
+      "measured_at": "2026-12-18T07:24:43+00:00"
+    },
+    {
+      "engine": "pandas",
+      "days": 180,
+      "bronze_rows": 667282,
+      "readings": 553091,
+      "parse_s": 131.73,
+      "finish_s": 99.93,
+      "total_s": 231.66,
+      "measured_at": "2026-12-18T07:28:46+00:00"
+    },
+    {
+      "engine": "spark",
+      "days": 7,
+      "bronze_rows": 18455,
+      "readings": 18329,
+      "parse_s": 20.43,
+      "finish_s": 12.08,
+      "total_s": 32.51,
+      "measured_at": "2026-12-18T07:41:45+00:00"
+    },
+    {
+      "engine": "spark",
+      "days": 30,
+      "bronze_rows": 128919,
+      "readings": 109745,
+      "parse_s": 35.1,
+      "finish_s": 20.8,
+      "total_s": 55.9,
+      "measured_at": "2026-12-18T07:42:42+00:00"
+    },
+    {
+      "engine": "spark",
+      "days": 90,
+      "bronze_rows": 342309,
+      "readings": 230279,
+      "parse_s": 94.72,
+      "finish_s": 53.84,
+      "total_s": 148.56,
+      "measured_at": "2026-12-18T07:45:15+00:00"
+    },
+    {
+      "engine": "spark",
+      "days": 180,
+      "bronze_rows": 667282,
+      "readings": 553091,
+      "parse_s": 172.05,
+      "finish_s": 84.86,
+      "total_s": 256.92,
+      "measured_at": "2026-12-18T07:49:53+00:00"
+    }
+  ],
+  "agreement": {
+    "7": [],
+    "30": [],
+    "90": [],
+    "180": []
+  },
+  "window_end": "2026-12-17T00:00:00+00:00",
+  "host": {
+    "machine": "x86_64",
+    "python": "3.11.18"
+  },
+  "pandas_startup_s": 0.02,
+  "spark_startup_s": 7.49
+}

@@ -145,13 +145,15 @@ WHERE quarantined_at > now() - interval '24 hours' GROUP BY 1, 2 ORDER BY 3 DESC
 | `ConnectionResetError [WinError 10054]` tracebacks at exit | Prefect client and asyncio on Windows closing sockets | Harmless noise; the run status is what counts |
 | OpenAQ `429` | Hourly request quota (2,000/h) | The rate limiter backs off on its own. Backfills pause and resume. |
 | Kafka consumer logs `SESSTMOUT` / `REQTMOUT` after the laptop sleeps | The broker dropped the consumer's session while the machine slept | Nothing to do: it rejoins the group and resumes from its last committed offset |
-| Spark silver hangs on bare Windows | Local PySpark/Hadoop on Windows | Use the default pandas engine, or `--profile spark` in Docker |
+| Spark silver hangs on bare Windows | Local PySpark/Hadoop on Windows | Use the default pandas engine, or run Spark in Docker: `docker compose --profile spark run --rm spark silver --engine spark --start ... --end ...` |
+| A Spark run exits with code 137 | The container hit its memory limit (3.5 GB) | Use a smaller window (silver runs in 30-day chunks anyway), or raise `SPARK_DRIVER_MEMORY` and the container limit together |
 
 ## 8. Resource budget
 
 Core stack limits: Postgres 1 GB, MongoDB 1 GB, Prefect 512 MB, pg-backup 128 MB. The optional `pipeline`
 container is 1.5 GB. The streaming profile adds Kafka (1 GB, 384 MB heap) and the
-stream-alerts consumer (256 MB). Everything stays under 8 GB, with Kafka and Spark off by
+stream-alerts consumer (256 MB). The spark profile runs one on-demand container capped at
+4 CPUs and 3.5 GB. Everything stays under 8 GB, with Kafka and Spark off by
 default.
 
 Disk: about 425 MB per year of silver readings, a similar amount for the fact table, plus the

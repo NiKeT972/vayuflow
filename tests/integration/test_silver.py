@@ -111,3 +111,15 @@ def test_spark_matches_pandas(pg, lake, bronze):
     norm = lambda df: df[cols].sort_values(cols[:4]).reset_index(drop=True)  # noqa: E731
     pd.testing.assert_frame_equal(norm(p.readings), norm(s.readings), check_dtype=False)
     assert sorted(map(sorted, p.readings["flags"])) == sorted(map(sorted, s.readings["flags"]))
+
+    # regression: Spark's collect() gave naive last_seen, which crashed station matching
+    def cat(engine):
+        parsed = engine.parse(lake.root, ["cpcb", "openaq", "open_meteo"], bronze,
+                              bronze + timedelta(hours=1))  # fmt: skip
+        return sorted(engine.catalogue(parsed), key=lambda st: (st.source, st.source_id))
+
+    pc, sc = cat(PandasEngine()), cat(SparkEngine())
+    assert [(x.source, x.source_id, x.last_seen) for x in pc] == [
+        (x.source, x.source_id, x.last_seen) for x in sc
+    ]
+    assert all(x.last_seen is None or x.last_seen.tzinfo is not None for x in sc)

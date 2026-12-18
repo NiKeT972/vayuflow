@@ -1,7 +1,7 @@
 # VayuFlow local stack.
 #   core (default):      postgres, mongo, prefect-server, pg-backup   ~2.6 GB RAM cap
 #   --profile streaming: kafka + the spike-alert consumer      ~1.3 GB more
-#   --profile spark:     spark  (Phase 7)
+#   --profile spark:     PySpark + Java 17 for the Spark silver engine   up to 3.5 GB
 #   --profile app:       the pipeline container (vayuflow serve)
 # Memory limits keep the whole stack well under 8 GB on a 16 GB laptop.
 
@@ -163,6 +163,35 @@ services:
     deploy:
       resources:
         limits: { memory: 1g }
+
+  # --profile spark: the pipeline image plus Java 17 and PySpark, for the Spark silver
+  # engine and the pandas-vs-Spark benchmark. Runs on demand, e.g.
+  #   docker compose --profile spark run --rm spark bench-engines --days 1,7,30,90
+  #   docker compose --profile spark run --rm spark silver --engine spark --start ... --end ...
+  spark:
+    profiles: ["spark"]
+    build:
+      context: .
+      args: { EXTRAS: "streaming,spark", WITH_JAVA: "1" }
+    image: vayuflow-spark
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      MONGO_URI: mongodb://mongo:27017
+      LAKE_ROOT: /app/data/lake
+      SPARK_MASTER: local[4]
+      SPARK_DRIVER_MEMORY: 2g
+      KAFKA_BOOTSTRAP: ""
+    volumes:
+      - ./data:/app/data
+      - ./docs/perf:/app/docs/perf
+      - ./src:/app/src:ro  # code edits take effect without rebuilding the 2 GB image
+    depends_on:
+      postgres: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { cpus: "4", memory: 3584m }
 
   # Real-time spike alerts: reads the bronze page topic as it is written.
   stream-alerts:
