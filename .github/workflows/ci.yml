@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }  # gitleaks scans history
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: pre-commit/action@v3.0.1  # ruff, ruff-format, gitleaks, yaml/toml checks
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: pip install -e ".[dev]"
+      # Unit, idempotency and integration tests. Postgres is pgserver (embedded PG16) and
+      # Mongo is mongomock, so CI needs no service containers and no API keys; live-API and
+      # Spark tests are opt-in and skip here.
+      - name: Test
+        run: pytest -q --cov=vayuflow --cov-report=term-missing:skip-covered
+        env:
+          LOG_LEVEL: WARNING
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build pipeline image
+        run: docker build -t vayuflow:ci .
+      - name: Smoke
+        run: docker run --rm vayuflow:ci --help

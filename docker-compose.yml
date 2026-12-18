@@ -2,6 +2,7 @@
 #   core (default):      postgres, mongo, prefect-server       ~2.5 GB RAM cap
 #   --profile streaming: kafka (Phase 7)
 #   --profile spark:     spark  (Phase 7)
+#   --profile app:       the pipeline container (vayuflow serve)
 # Memory limits keep the whole stack well under 8 GB on a 16 GB laptop.
 
 name: vayuflow
@@ -70,6 +71,29 @@ services:
     deploy:
       resources:
         limits: { memory: 512m }
+
+  # --profile app: the pipeline itself (Prefect schedules: hourly + daily) in a container.
+  # Without it, run `vayuflow serve` from the venv.
+  pipeline:
+    <<: *restart
+    profiles: ["app"]
+    build: .
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      MONGO_URI: mongodb://mongo:27017
+      PREFECT_API_URL: http://prefect-server:4200/api
+      LAKE_ROOT: /app/data/lake
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      postgres: { condition: service_healthy }
+      mongo: { condition: service_healthy }
+      prefect-server: { condition: service_started }
+    deploy:
+      resources:
+        limits: { memory: 1536m }
 
 volumes:
   pgdata:

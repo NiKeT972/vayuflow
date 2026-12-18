@@ -36,3 +36,9 @@ node_modules/
 .DS_Store
 Thumbs.db
 dbt/vayuflow_dbt/.user.yml
+
+# status page snapshot (exported hourly, published to Vercel, not versioned)
+status-page/public/status.json
+
+# local Claude/editor tooling
+.claude/

@@ -116,6 +116,21 @@ def cmd_bench_compare(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_status_export(args: argparse.Namespace) -> int:
+    from vayuflow import status
+    from vayuflow.storage import postgres
+
+    s = get_settings()
+    with postgres.connect(s.postgres_dsn) as conn:
+        status.export_status(conn)
+    if args.deploy:
+        if not s.vercel_token:
+            log.error("status.deploy_skipped", reason="VERCEL_TOKEN is not set in .env")
+            return 1
+        return 0 if status.deploy(s.vercel_token.get_secret_value()) else 1
+    return 0
+
+
 def _prefect_env() -> None:
     import os
 
@@ -207,6 +222,10 @@ def main(argv: list[str] | None = None) -> int:
     bc.add_argument("a")
     bc.add_argument("b")
     bc.set_defaults(func=cmd_bench_compare)
+
+    se = sub.add_parser("status-export", help="write status-page/public/status.json")
+    se.add_argument("--deploy", action="store_true", help="then deploy to Vercel (VERCEL_TOKEN)")
+    se.set_defaults(func=cmd_status_export)
 
     dbt = sub.add_parser("dbt", help="run dbt with credentials from .env (default: build)")
     dbt.add_argument("dbt_args", nargs=argparse.REMAINDER)

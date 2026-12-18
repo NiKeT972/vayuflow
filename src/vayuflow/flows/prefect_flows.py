@@ -39,7 +39,9 @@ silver_task = task(
 )
 dbt_task = task(st.step_dbt, name="dbt", retries=1, retry_delay_seconds=30, **_task_kw)
 dq_task = task(st.step_dq, name="dq_checks", retries=1, retry_delay_seconds=10, **_task_kw)
-PREFECT_STEPS = st.Steps(ingest=ingest_task, silver=silver_task, dbt=dbt_task, dq=dq_task)
+publish_task = task(st.step_publish_status, name="publish_status", **_task_kw)
+PREFECT_STEPS = st.Steps(ingest=ingest_task, silver=silver_task, dbt=dbt_task, dq=dq_task,
+                         publish=publish_task)  # fmt: skip
 
 HOURLY_FLOW_RETRIES = 1
 

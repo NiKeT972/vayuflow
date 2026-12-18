@@ -120,6 +120,25 @@ def step_dq(deps: Deps, run_id: str, sources: list[str], freshness: bool) -> lis
                           run_id=run_id, as_of=utc_now())  # fmt: skip
 
 
+def step_publish_status(deps: Deps) -> None:
+    """Export status.json and, if VERCEL_TOKEN is set, deploy it. Never fails the run: the
+    status page is a view of the pipeline, not part of it."""
+    s = deps.settings
+    if not getattr(s, "status_export", False):
+        return
+    from vayuflow import status
+
+    try:
+        with deps.pg() as conn:
+            status.export_status(conn)
+    except Exception as exc:
+        log.warning("status.export_failed", error=f"{type(exc).__name__}: {exc}"[:300])
+        return
+    token = getattr(s, "vercel_token", None)
+    if token:
+        status.deploy(token.get_secret_value())
+
+
 @dataclass
 class Steps:
     """The callables a flow body uses: plain functions here, Prefect tasks in flows/."""
@@ -128,6 +147,7 @@ class Steps:
     silver: Callable[..., SilverResult] = step_silver
     dbt: Callable[..., None] = step_dbt
     dq: Callable[..., list[CheckResult]] = step_dq
+    publish: Callable[..., None] = step_publish_status
 
 
 def _contracts() -> dict[tuple[str, str], frozenset[str]]:
@@ -207,11 +227,15 @@ def run_hourly(
                              f"hourly_pipeline recovered on attempt {attempt} ({status}).",
                              run_id=run_id, cooldown=timedelta(0))  # fmt: skip
         log.info("hourly.done", run_id=run_id, status=status, **metrics)
-        return status
     except Exception as exc:
         _fail(deps, "hourly_pipeline", run_id, stage, exc, attempt=attempt,
               will_retry=attempt < max_attempts)  # fmt: skip
         raise
+    try:
+        t.publish(deps)
+    except Exception as exc:
+        log.warning("status.publish_failed", error=f"{type(exc).__name__}: {exc}"[:300])
+    return status
 
 
 def run_daily(deps: Deps, *, steps: Steps | None = None) -> dict[str, Any]:
@@ -295,9 +319,18 @@ def run_backfill(
 
     stage = "chunks"
     try:
+        incomplete: list[dict[str, Any]] = []
         for cs, ce in todo:
             ing = t.ingest(deps, cs, srcs, (cs, ce), "backfill_ingest")
             sil = t.silver(deps, cs, cs + timedelta(hours=1))
+            log.info("backfill.chunk_done", backfill_id=bid, chunk_start=cs.isoformat(),
+                     failed_sources=ing.failed_sources)  # fmt: skip
+            if ing.failed_sources:
+                # No checkpoint: re-running the same backfill retries this chunk instead of
+                # skipping it as done (what loaded is kept; re-loading it is idempotent).
+                incomplete.append({"chunk_start": cs.isoformat(),
+                                   "failed_sources": ing.failed_sources})  # fmt: skip
+                continue
             with deps.pg() as conn:
                 conn.execute(
                     """INSERT INTO ops.backfill_checkpoints
@@ -308,8 +341,6 @@ def run_backfill(
                     (bid, cs, ce, json.dumps({"sources": srcs}), ing.run_id, sil.run_id,
                      json.dumps(sil.counts)),
                 )  # fmt: skip
-            log.info("backfill.chunk_done", backfill_id=bid, chunk_start=cs.isoformat(),
-                     failed_sources=ing.failed_sources)  # fmt: skip
         dq: list[CheckResult] = []
         if build_marts:
             stage = "dbt"
@@ -318,9 +349,16 @@ def run_backfill(
             dq = t.dq(deps, run_id, srcs, False)
         summary = {"backfill_id": bid, "chunks": len(chunks), "processed": len(todo),
                    "skipped_done": len(chunks) - len(todo),
+                   "incomplete_chunks": incomplete,
                    "dq_failed": [r.name for r in dq if not r.passed]}  # fmt: skip
+        status = "partial" if incomplete else "success"
+        problem = (f"{len(incomplete)} chunk(s) incomplete; re-run the same backfill to retry"
+                   if incomplete else None)  # fmt: skip
         with deps.pg() as conn:
-            postgres.OpsStore(conn).finish_run(run_id, "success", {"backfill": summary})
+            postgres.OpsStore(conn).finish_run(run_id, status, {"backfill": summary}, problem)
+            if incomplete:
+                deps.alerter(conn).send(f"partial:backfill:{bid}", "warn",
+                                        f"backfill {bid}: {problem}.", run_id=run_id)  # fmt: skip
         log.info("backfill.done", **summary)
         return summary
     except Exception as exc:

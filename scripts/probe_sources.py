@@ -503,7 +503,8 @@ def main(argv: list[str] | None = None) -> int:
     mapping = propose_mapping(results["cpcb"], results["openaq"])
     results["mapping"] = mapping
     DOCS.mkdir(exist_ok=True)
-    (DOCS / "probe_results.json").write_text(json.dumps(results, indent=2, default=str), "utf-8")
+    text = json.dumps(results, indent=2, default=str) + "\n"
+    (DOCS / "probe_results.json").write_text(text, "utf-8")
     if mapping:
         with (DOCS / "station_mapping_proposed.csv").open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=list(mapping[0]))

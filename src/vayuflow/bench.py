@@ -161,7 +161,7 @@ def run_bench(
 
     PERF_DIR.mkdir(parents=True, exist_ok=True)
     out = PERF_DIR / f"{label}.json"
-    out.write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
+    out.write_text(json.dumps(result, indent=2, default=str) + "\n", encoding="utf-8")
     return out
 
 

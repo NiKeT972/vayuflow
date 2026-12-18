@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VayuFlow: Mumbai air, hour by hour</title>
+<meta name="description" content="Live AQI for 30+ Mumbai monitoring stations and the health of the VayuFlow data pipeline that computes it.">
+<meta name="theme-color" content="#bfe3f8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #eef7fd; --haze: #bfe3f8; --accent: #2f9bd6; --accent-ink: #1b6fa0;
+    --ink: #0e3a5b; --mist: #6c8596; --line: #d6e9f5; --surface: #ffffff;
+    --ok: #1f9d63; --warn: #d4870f; --bad: #d63a3a;
+    --good: #00a651; --sat: #8cc63f; --mod: #f2c500; --poor: #f7941d; --vpoor: #e8202a; --sev: #a3141c;
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+    --r-lg: 22px; --r-sm: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--sky); color: var(--ink); font: 16px/1.55 var(--body); }
+  a { color: var(--accent-ink); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+
+  /* top bar */
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+         padding: 18px 0; flex-wrap: wrap; }
+  .brand { font: 800 22px/1 var(--display); letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+  .brand svg { width: 28px; height: 28px; }
+  .health { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px;
+            background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+            font-size: 14px; color: var(--mist); }
+  .health b { color: var(--ink); font-weight: 700; }
+  .pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); position: relative; }
+  .pulse.warn { background: var(--warn); } .pulse.bad { background: var(--bad); }
+
+  /* the sky: hero */
+  .sky { position: relative; border-radius: 28px; overflow: hidden; color: var(--ink);
+         background: linear-gradient(180deg, var(--sky-top, #8fd3f7) 0%, var(--sky-bottom, #dff2fc) 100%);
+         transition: background 1.2s ease; }
+  .sky::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+                background: radial-gradient(120% 80% at 85% -10%, rgba(255,255,255,.75), transparent 55%); }
+  .sky-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(260px, 5fr) 7fr;
+               gap: 28px; padding: 34px 34px 26px; align-items: end; }
+  @media (max-width: 820px) { .sky-inner { grid-template-columns: 1fr; padding: 26px 22px 18px; } }
+  .lede { font: 600 clamp(20px, 2.4vw, 26px)/1.25 var(--display); margin: 0 0 6px; max-width: 22ch; }
+  .aqi-big { font: 800 clamp(96px, 15vw, 168px)/0.82 var(--display); letter-spacing: -0.05em;
+             font-variant-numeric: tabular-nums; margin: 14px 0 12px; }
+  .cat-chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 8px;
+              border-radius: 999px; background: rgba(255,255,255,.75); font-weight: 700; font-size: 15px; }
+  .cat-chip i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .hero-meta { margin-top: 14px; color: #34566f; font-size: 14px; max-width: 40ch; }
+  .trend-box { background: rgba(255,255,255,.62); backdrop-filter: blur(6px); border-radius: var(--r-lg);
+               padding: 16px 18px 10px; }
+  .trend-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .trend-head h2 { font: 600 17px/1.2 var(--display); margin: 0; }
+  .readout { font-size: 14px; color: #34566f; font-variant-numeric: tabular-nums; min-height: 1.4em; text-align: right; }
+  .readout b { color: var(--ink); }
+  #trend { width: 100%; height: 190px; display: block; touch-action: none; cursor: crosshair; }
+  .stale-note { position: relative; z-index: 1; margin: 0 34px 26px; padding: 10px 14px; border-radius: var(--r-sm);
+                background: rgba(255,255,255,.8); font-size: 14px; display: none; }
+  @media (max-width: 820px) { .stale-note { margin: 0 22px 18px; } }
+
+  /* section heads */
+  section { margin-top: 44px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .head h2 { font: 800 28px/1.1 var(--display); letter-spacing: -0.02em; margin: 0; }
+  .head p { margin: 0; color: var(--mist); font-size: 15px; max-width: 60ch; }
+
+  /* stations: map + detail */
+  .stations-top { display: grid; grid-template-columns: 7fr 4fr; gap: 18px; }
+  @media (max-width: 820px) { .stations-top { grid-template-columns: 1fr; } }
+  .map { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); position: relative;
+         overflow: hidden; min-height: 380px; }
+  .map svg { width: 100%; height: 100%; display: block; }
+  .map .sea { fill: #e3f3fc; }
+  .map .gridline { stroke: #eaf4fb; }
+  .map .dot { cursor: pointer; transition: r .15s ease; }
+  .map .dot:focus { outline: none; }
+  .map .dot:focus-visible + .ring, .map .dot.sel + .ring { opacity: 1; }
+  .map .ring { fill: none; stroke: var(--ink); stroke-width: 2.5; opacity: 0; pointer-events: none; }
+  .map .lbl { font: 600 12px var(--body); fill: var(--ink); pointer-events: none; paint-order: stroke;
+              stroke: #fff; stroke-width: 4px; }
+  .map-legend { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 10px; flex-wrap: wrap;
+                font-size: 12px; color: var(--mist); background: rgba(255,255,255,.85); padding: 6px 10px; border-radius: 999px; }
+  .map-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .map-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 13px;
+         padding: 6px 10px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, -130%);
+         opacity: 0; transition: opacity .12s; z-index: 3; }
+  .detail { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 22px;
+            display: flex; flex-direction: column; gap: 12px; }
+  .detail h3 { font: 800 24px/1.15 var(--display); margin: 0; letter-spacing: -0.01em; }
+  .detail .area { color: var(--mist); margin-top: -6px; }
+  .detail .num { font: 800 72px/0.9 var(--display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .scale { position: relative; height: 10px; border-radius: 999px; margin: 4px 0 2px;
+           background: linear-gradient(90deg, var(--good) 0 10%, var(--sat) 10% 20%, var(--mod) 20% 40%,
+                                       var(--poor) 40% 60%, var(--vpoor) 60% 80%, var(--sev) 80% 100%); }
+  .scale i { position: absolute; top: -5px; width: 4px; height: 20px; border-radius: 2px; background: var(--ink);
+             transform: translateX(-2px); transition: left .4s ease; }
+  .scale-ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--mist); }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 15px; margin: 4px 0 0; }
+  .facts dt { color: var(--mist); } .facts dd { margin: 0; font-weight: 700; }
+  .advice { font-size: 14px; background: var(--sky); border-radius: var(--r-sm); padding: 10px 12px; margin: 0; }
+
+  /* table */
+  .tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 18px 0 12px; }
+  .search { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; background: var(--surface);
+            border: 1px solid var(--line); border-radius: 999px; padding: 0 14px; }
+  .search input { border: 0; outline: 0; background: transparent; font: inherit; color: inherit; padding: 9px 0; width: 100%; }
+  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,155,214,.18); }
+  .chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px;
+          padding: 7px 13px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip .n { color: var(--mist); font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed="true"] .n { color: #b9d4e6; }
+  .table-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 640px; }
+  th, td { padding: 11px 16px; text-align: left; border-bottom: 1px solid var(--line); font-size: 15px; }
+  th { font-weight: 700; font-size: 13px; color: var(--mist); background: #f7fbfe; position: sticky; top: 0; }
+  th button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+  th button:focus-visible { outline: 3px solid var(--accent); border-radius: 4px; }
+  th[aria-sort="ascending"] button::after { content: "↑"; } th[aria-sort="descending"] button::after { content: "↓"; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #f3f9fd; }
+  tbody tr.sel { background: #e4f3fc; box-shadow: inset 4px 0 0 var(--accent); }
+  tbody tr.off td { color: var(--mist); }
+  .bar-cell { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+  .mini { width: 90px; height: 6px; border-radius: 999px; background: #eef4f8; overflow: hidden; }
+  .mini i { display: block; height: 100%; border-radius: 999px; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  @media (max-width: 640px) { .mini { display: none; } th, td { padding: 10px 12px; } }
+  .empty { padding: 28px; text-align: center; color: var(--mist); }
+
+  /* pipeline */
+  .pipe { display: grid; grid-template-columns: 5fr 7fr; gap: 18px; }
+  @media (max-width: 820px) { .pipe { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px 22px; }
+  .panel h3 { font: 600 18px/1.2 var(--display); margin: 0 0 12px; }
+  .src { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .src:first-of-type { border-top: 0; padding-top: 2px; }
+  .src .name { font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .src .pct { font: 800 22px/1 var(--display); font-variant-numeric: tabular-nums; text-align: right; }
+  .src .sub { color: var(--mist); font-size: 13px; grid-column: 1 / -1; }
+  .meter { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: #eef4f8; margin-top: 6px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+  .runs { display: flex; align-items: flex-end; gap: 4px; height: 92px; margin: 6px 0 6px; position: relative; }
+  .runs button { flex: 1; min-width: 6px; border: 0; padding: 0; border-radius: 4px 4px 2px 2px; cursor: pointer;
+                 background: var(--ok); opacity: .85; }
+  .runs button:hover, .runs button:focus-visible { opacity: 1; }
+  .runs-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--mist); }
+  .run-info { font-size: 14px; color: var(--mist); min-height: 1.5em; margin-top: 8px; }
+  .run-info b { color: var(--ink); }
+  .dq-sum { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 8px; }
+  .dq-sum .big { font: 800 30px/1 var(--display); }
+  details.dq { border-top: 1px solid var(--line); }
+  details.dq summary { list-style: none; cursor: pointer; padding: 9px 0; display: flex; align-items: center; gap: 10px; font-size: 15px; }
+  details.dq summary::-webkit-details-marker { display: none; }
+  details.dq summary::after { content: "+"; margin-left: auto; color: var(--mist); font-weight: 700; }
+  details.dq[open] summary::after { content: "−"; }
+  details.dq p { margin: 0 0 10px 20px; font-size: 14px; color: var(--mist); }
+  .ok-dot, .bad-dot, .warn-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .ok-dot { background: var(--ok); } .bad-dot { background: var(--bad); } .warn-dot { background: var(--warn); }
+  .totals { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .totals div { font-size: 14px; color: var(--mist); }
+  .totals b { display: block; font: 800 26px/1.1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  footer { margin: 52px 0 40px; color: var(--mist); font-size: 14px; max-width: 75ch; }
+  #err { display: none; margin: 20px 0; padding: 14px 16px; background: #fdecec; border-radius: var(--r-sm); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sky .aqi-big { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#bfe3f8"/>
+        <path d="M6 19c4-3 7 3 11 0s7-3 9 0M6 13c4-3 7 3 11 0s7-3 9 0" fill="none" stroke="#0e3a5b" stroke-width="2.4" stroke-linecap="round"/></svg>
+      VayuFlow
+    </div>
+    <div class="health" id="health" role="status"><span class="pulse"></span><span>Loading snapshot</span></div>
+  </header>
+
+  <div id="err" role="alert">The status snapshot could not be loaded. Run <code>make status</code> to export it, then reload.</div>
+
+  <main>
+    <div class="sky" id="sky">
+      <div class="sky-inner">
+        <div>
+          <p class="lede" id="lede">Air quality across Mumbai</p>
+          <div class="aqi-big" id="cityAqi" aria-describedby="cityCat">–</div>
+          <span class="cat-chip" id="cityCat"><i></i><span>–</span></span>
+          <p class="hero-meta" id="heroMeta"></p>
+        </div>
+        <div class="trend-box">
+          <div class="trend-head">
+            <h2>The last 72 hours</h2>
+            <div class="readout" id="readout" aria-live="polite">Hover the line to read an hour</div>
+          </div>
+          <svg id="trend" viewBox="0 0 640 190" role="img"
+               aria-label="City AQI over the last 72 hours"></svg>
+        </div>
+      </div>
+      <div class="stale-note" id="staleNote"></div>
+    </div>
+
+    <section aria-labelledby="st-h">
+      <div class="head">
+        <h2 id="st-h">Stations</h2>
+        <p>Each dot sits where the monitor stands. Pick one on the map or in the list.</p>
+      </div>
+      <div class="stations-top">
+        <div class="map" id="map">
+          <svg id="mapSvg" viewBox="0 0 600 460" role="group" aria-label="Map of monitoring stations"></svg>
+          <div class="tip" id="tip"></div>
+          <div class="map-legend" id="legend"></div>
+        </div>
+        <aside class="detail" id="detail" aria-live="polite"></aside>
+      </div>
+
+      <div class="tools">
+        <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="#6c8596" stroke-width="2.4"/><path d="m20 20-4-4" stroke="#6c8596" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <span class="sr">Search stations</span><input id="q" type="search" placeholder="Search a station or area" autocomplete="off"></label>
+        <div id="chips" role="group" aria-label="Filter by category" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th aria-sort="none" data-k="station_name"><button>Station</button></th>
+            <th aria-sort="descending" data-k="aqi" class="n"><button>AQI</button></th>
+            <th aria-sort="none" data-k="aqi_category"><button>Category</button></th>
+            <th aria-sort="none" data-k="prominent_pollutant"><button>Main pollutant</button></th>
+            <th aria-sort="none" data-k="observed_hour"><button>Reading at (IST)</button></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="pp-h">
+      <div class="head">
+        <h2 id="pp-h">The pipeline behind it</h2>
+        <p>Every hour: pull three public sources, clean and check the data, rebuild the warehouse, then publish this page.</p>
+      </div>
+      <div class="pipe">
+        <div class="panel">
+          <h3>Sources, last 24 hours</h3>
+          <div id="sources"></div>
+          <div class="totals" id="totals"></div>
+        </div>
+        <div class="panel">
+          <h3>Recent runs</h3>
+          <div class="runs" id="runs" role="group" aria-label="Recent pipeline runs, oldest to newest; bar height is duration"></div>
+          <div class="runs-axis"><span id="runsFrom"></span><span>now</span></div>
+          <div class="run-info" id="runInfo">Select a bar to see that run.</div>
+          <div class="dq-sum"><span class="big" id="dqBig">–</span><span id="dqText">data-quality checks passed on the latest run</span></div>
+          <div id="dq"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      AQI uses the CPCB National Air Quality Index method: trailing 24-hour means (8-hour for CO and ozone),
+      at least three pollutants including PM2.5 or PM10. Concentrations come from OpenAQ's mirror of
+      CPCB, MPCB and BMC monitors; CPCB's own published values are used to cross-check the maths, and
+      weather comes from Open-Meteo. This is an engineering project, not an official air-quality bulletin.
+      <br><br>Built with Python, Postgres, dbt and Prefect. Source on <a href="https://github.com/NiKeT972/vayuflow">GitHub</a>.
+    </footer>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const CATS = [
+    { name: "Good", v: "--good", max: 50, advice: "Air is clean. A good time to be outdoors." },
+    { name: "Satisfactory", v: "--sat", max: 100, advice: "Fine for most people; very sensitive people may notice minor discomfort." },
+    { name: "Moderate", v: "--mod", max: 200, advice: "People with asthma or heart conditions may feel discomfort with long exposure." },
+    { name: "Poor", v: "--poor", max: 300, advice: "Most people may feel discomfort with prolonged exposure. Limit long outdoor exertion." },
+    { name: "Very Poor", v: "--vpoor", max: 400, advice: "Respiratory illness is likely with prolonged exposure. Prefer indoor activity." },
+    { name: "Severe", v: "--sev", max: 500, advice: "Affects healthy people too. Avoid outdoor exertion." },
+  ];
+  const $ = (id) => document.getElementById(id);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const catOf = (name) => CATS.find((c) => c.name === name);
+  const colorOf = (name) => (catOf(name) ? css(catOf(name).v) : "#9fb3c1");
+  const POLL = { pm25: "PM2.5", pm10: "PM10", no2: "NO₂", so2: "SO₂", co: "CO", o3: "Ozone", nh3: "NH₃" };
+  const istFull = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric",
+    month: "short", hour: "numeric", minute: "2-digit", hour12: true });
+  const istShort = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short",
+    hour: "numeric", hour12: true });
+  const fmt = (iso) => (iso ? istFull.format(new Date(iso)) : "–");
+  const fmtS = (iso) => (iso ? istShort.format(new Date(iso)) : "–");
+  const ago = (iso) => {
+    const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+    if (m < 60) return `${m} min ago`;
+    if (m < 48 * 60) return `${Math.round(m / 60)} h ago`;
+    return `${Math.round(m / 1440)} days ago`;
+  };
+  const el = (tag, props = {}, ...kids) => {
+    const n = Object.assign(document.createElement(tag), props);
+    for (const k of kids) if (k != null) n.append(k); // strings become text nodes, never HTML
+    return n;
+  };
+  const NS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs = {}) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    return n;
+  };
+  const mix = (a, b, t) => {
+    const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const [x, y] = [p(a), p(b)];
+    return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  };
+
+  let S, selected = null, sortKey = "aqi", sortDir = -1, catFilter = null, query = "";
+
+  // ---------- hero: the sky hazes over as AQI rises
+  function hero() {
+    const pts = S.city_72h;
+    const maxRep = Math.max(...pts.map((p) => p.stations_reporting), 1);
+    // the newest hour is often still filling in; use the newest hour most stations have reported
+    const city = [...pts].reverse().find((p) => p.stations_reporting >= 0.6 * maxRep) || pts[pts.length - 1];
+    if (!city) return;
+    const t = Math.min(1, city.city_aqi / 300);
+    const sky = $("sky");
+    sky.style.setProperty("--sky-top", mix("#7cc8f2", "#b9bfc0", t));
+    sky.style.setProperty("--sky-bottom", mix("#e2f4fd", "#ece6d8", t));
+    $("cityAqi").textContent = city.city_aqi;
+    const chip = $("cityCat");
+    chip.querySelector("i").style.background = colorOf(city.city_aqi_category);
+    chip.querySelector("span").textContent = city.city_aqi_category;
+    const worst = S.stations.find((s) => !s.is_stale);
+    $("heroMeta").textContent = `City average of ${city.stations_reporting} stations at ${fmt(city.observed_hour)} IST.` +
+      (worst ? ` The worst reading is ${worst.aqi}, at ${worst.station_name}.` : "");
+    const hrs = (Date.now() - new Date(city.observed_hour)) / 3.6e6;
+    if (hrs > 3) {
+      const n = $("staleNote");
+      n.textContent = `These readings are from ${fmt(city.observed_hour)} IST (${ago(city.observed_hour)}). ` +
+        "The pipeline runs on a local machine, so this page shows its last published snapshot.";
+      n.style.display = "block";
+    }
+  }
+
+  // ---------- 72 h trend with a hover readout
+  function trend() {
+    const svg = $("trend"), pts = S.city_72h;
+    if (pts.length < 2) return;
+    const W = Math.max(280, Math.round(svg.getBoundingClientRect().width)), H = 190, padX = 6, padT = 12, padB = 22;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const ys = pts.map((p) => p.city_aqi);
+    const lo = Math.max(0, Math.floor((Math.min(...ys) - 25) / 50) * 50);
+    const hi = Math.ceil((Math.max(...ys) + 25) / 50) * 50;
+    const t0 = +new Date(pts[0].observed_hour), t1 = +new Date(pts[pts.length - 1].observed_hour);
+    const x = (iso) => padX + ((+new Date(iso) - t0) / Math.max(1, t1 - t0)) * (W - 2 * padX);
+    const y = (v) => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+    for (let v = lo; v <= hi; v += 50) {
+      svg.append(sv("line", { x1: 0, x2: W, y1: y(v), y2: y(v), stroke: "rgba(14,58,91,.08)" }));
+      const tx = sv("text", { x: W - 4, y: y(v) - 4, "text-anchor": "end", "font-size": 11, fill: "#6c8596" });
+      tx.textContent = v; svg.append(tx);
+    }
+    // midnight IST ticks
+    for (const p of pts) {
+      const h = new Date(p.observed_hour).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", hour12: false });
+      if (+h === 0) {
+        svg.append(sv("line", { x1: x(p.observed_hour), x2: x(p.observed_hour), y1: padT, y2: H - padB, stroke: "rgba(14,58,91,.12)", "stroke-dasharray": "3 4" }));
+        const tx = sv("text", { x: x(p.observed_hour) + 4, y: H - 6, "font-size": 11, fill: "#6c8596" });
+        tx.textContent = new Date(p.observed_hour).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" });
+        svg.append(tx);
+      }
+    }
+    const line = pts.map((p, i) => `${i ? "L" : "M"}${x(p.observed_hour).toFixed(1)},${y(p.city_aqi).toFixed(1)}`).join("");
+    const grad = sv("linearGradient", { id: "fill", x1: 0, x2: 0, y1: 0, y2: 1 });
+    grad.append(sv("stop", { offset: "0", "stop-color": "#2f9bd6", "stop-opacity": ".28" }),
+                sv("stop", { offset: "1", "stop-color": "#2f9bd6", "stop-opacity": "0" }));
+    const defs = sv("defs"); defs.append(grad); svg.append(defs);
+    svg.append(sv("path", { d: `${line}L${x(pts[pts.length - 1].observed_hour)},${H - padB}L${x(pts[0].observed_hour)},${H - padB}Z`, fill: "url(#fill)" }));
+    svg.append(sv("path", { d: line, fill: "none", stroke: "#0e3a5b", "stroke-width": 2.2, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }));
+    const cross = sv("line", { y1: padT, y2: H - padB, stroke: "#0e3a5b", "stroke-width": 1, opacity: 0 });
+    const knob = sv("circle", { r: 5, fill: "#fff", stroke: "#0e3a5b", "stroke-width": 2.5, opacity: 0 });
+    svg.append(cross, knob);
+    const show = (clientX) => {
+      const r = svg.getBoundingClientRect();
+      const px = ((clientX - r.left) / r.width) * W;
+      let best = pts[0], bd = Infinity;
+      for (const p of pts) { const d = Math.abs(x(p.observed_hour) - px); if (d < bd) { bd = d; best = p; } }
+      const cx = x(best.observed_hour), cy = y(best.city_aqi);
+      cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("opacity", .35);
+      knob.setAttribute("cx", cx); knob.setAttribute("cy", cy); knob.setAttribute("opacity", 1);
+      const ro = $("readout"); ro.textContent = "";
+      ro.append(el("b", {}, `AQI ${best.city_aqi}`), ` ${best.city_aqi_category.toLowerCase()}, ${fmtS(best.observed_hour)}, ${best.stations_reporting} stations`);
+    };
+    svg.addEventListener("pointermove", (e) => show(e.clientX));
+    svg.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); knob.setAttribute("opacity", 0);
+      $("readout").textContent = "Hover the line to read an hour"; });
+  }
+
+  // ---------- station map (positions from lat/lon; the coastline emerges from the dots)
+  const dots = new Map();
+  function map() {
+    const svg = $("mapSvg"), W = 600, H = 460, pad = 44, padB = 70;
+    const st = S.stations.filter((s) => s.lat != null && s.lon != null);
+    const lats = st.map((s) => s.lat), lons = st.map((s) => s.lon);
+    const [la0, la1, lo0, lo1] = [Math.min(...lats), Math.max(...lats), Math.min(...lons), Math.max(...lons)];
+    const kx = Math.cos(((la0 + la1) / 2) * Math.PI / 180);
+    const spanX = (lo1 - lo0) * kx, spanY = la1 - la0;
+    const scale = Math.min((W - 2 * pad) / spanX, (H - pad - padB) / spanY);
+    const ox = (W - spanX * scale) / 2, oy = pad + (H - pad - padB - spanY * scale) / 2;
+    const px = (s) => [ox + (s.lon - lo0) * kx * scale, oy + (la1 - s.lat) * scale];
+    svg.append(sv("rect", { x: 0, y: 0, width: W, height: H, class: "sea" }));
+    for (let i = 1; i < 6; i++) svg.append(sv("line", { x1: 0, x2: W, y1: (H / 6) * i, y2: (H / 6) * i, class: "gridline" }));
+    for (let i = 1; i < 8; i++) svg.append(sv("line", { y1: 0, y2: H, x1: (W / 8) * i, x2: (W / 8) * i, class: "gridline" }));
+    const compass = sv("text", { x: W - 22, y: 30, "font-size": 13, "font-weight": 700, fill: "#6c8596", "text-anchor": "middle" });
+    compass.textContent = "N ↑"; svg.append(compass);
+    // draw worst last so it sits on top
+    for (const s of [...st].sort((a, b) => (a.is_stale - b.is_stale) || (a.aqi - b.aqi))) {
+      const [cx, cy] = px(s);
+      const r = s.is_stale ? 6 : 7 + Math.min(9, s.aqi / 40);
+      const c = sv("circle", { cx, cy, r, class: "dot", tabindex: 0, role: "button",
+        fill: s.is_stale ? "#c8d5de" : colorOf(s.aqi_category), stroke: "#fff", "stroke-width": 2,
+        "aria-label": `${s.station_name}, AQI ${s.aqi}${s.is_stale ? ", offline" : ""}` });
+      const ring = sv("circle", { cx, cy, r: r + 5, class: "ring" });
+      c.addEventListener("click", () => select(s.station_key, true));
+      c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(s.station_key, true); } });
+      c.addEventListener("pointerenter", () => tip(s, cx, cy));
+      c.addEventListener("focus", () => tip(s, cx, cy));
+      c.addEventListener("pointerleave", () => ($("tip").style.opacity = 0));
+      c.addEventListener("blur", () => ($("tip").style.opacity = 0));
+      svg.append(c, ring);
+      dots.set(s.station_key, { c, ring, cx, cy });
+    }
+    const legend = $("legend");
+    for (const k of CATS.slice(0, 5)) legend.append(el("span", {}, Object.assign(el("i"), { style: `background:${css(k.v)}` }), k.name));
+    legend.append(el("span", {}, Object.assign(el("i"), { style: "background:#c8d5de" }), "Offline"));
+  }
+  function tip(s, cx, cy) {
+    const box = $("mapSvg").getBoundingClientRect(), t = $("tip");
+    t.textContent = `${s.station_name}: ${s.is_stale ? "offline" : "AQI " + s.aqi}`;
+    t.style.left = `${(cx / 600) * box.width}px`; t.style.top = `${(cy / 460) * box.height}px`; t.style.opacity = 1;
+  }
+
+  // ---------- station detail
+  function detail(s) {
+    const d = $("detail"); d.textContent = "";
+    if (!s) { d.append(el("p", { className: "area" }, "Pick a station to see its reading.")); return; }
+    const cat = catOf(s.aqi_category);
+    const num = el("div", { className: "num" }, String(s.aqi));
+    num.style.color = s.is_stale ? "#6c8596" : "var(--ink)";
+    const marker = el("i"); marker.style.left = `${Math.min(100, (s.aqi / 500) * 100)}%`;
+    d.append(
+      el("h3", {}, s.station_name), el("div", { className: "area" }, s.area || ""),
+      num,
+      el("div", { className: "scale", role: "img", "aria-label": `AQI ${s.aqi} on the 0 to 500 scale` }, marker),
+      el("div", { className: "scale-ticks" }, ...["0", "100", "200", "300", "400", "500"].map((t) => el("span", {}, t))),
+      Object.assign(el("dl", { className: "facts" },
+        el("dt", {}, "Category"), el("dd", {}, s.is_stale ? `${s.aqi_category} (offline)` : s.aqi_category),
+        el("dt", {}, "Main pollutant"), el("dd", {}, POLL[s.prominent_pollutant] || s.prominent_pollutant || "–"),
+        el("dt", {}, "Pollutants used"), el("dd", {}, String(s.pollutants_available)),
+        el("dt", {}, "Reading at"), el("dd", {}, `${fmt(s.observed_hour)} IST`))),
+      el("p", { className: "advice" }, s.is_stale
+        ? `This monitor has not reported since ${fmt(s.observed_hour)} IST, so its value is shown for reference only.`
+        : (cat ? cat.advice : "")));
+  }
+
+  function select(key, fromMap) {
+    selected = key;
+    for (const [k, v] of dots) v.c.classList.toggle("sel", k === key);
+    for (const tr of $("rows").children) tr.classList.toggle("sel", tr.dataset.key === key);
+    detail(S.stations.find((s) => s.station_key === key));
+    if (fromMap) {
+      const row = [...$("rows").children].find((tr) => tr.dataset.key === key);
+      row?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+  }
+
+  // ---------- table: search, filter, sort
+  function chips() {
+    const box = $("chips");
+    const live = S.stations.filter((s) => !s.is_stale);
+    const mk = (label, value, color) => {
+      const n = value === "offline" ? S.stations.length - live.length
+        : value ? live.filter((s) => s.aqi_category === value).length : S.stations.length;
+      if (!n && value) return;
+      const b = el("button", { className: "chip", type: "button" });
+      b.setAttribute("aria-pressed", String(catFilter === value));
+      if (color) b.append(Object.assign(el("i"), { style: `background:${color}` }));
+      b.append(label, el("span", { className: "n" }, String(n)));
+      b.addEventListener("click", () => { catFilter = value; box.textContent = ""; chips(); rows(); });
+      box.append(b);
+    };
+    mk("All", null);
+    for (const c of CATS) mk(c.name, c.name, css(c.v));
+    mk("Offline", "offline", "#c8d5de");
+  }
+  function rows() {
+    const tb = $("rows"); tb.textContent = "";
+    const q = query.trim().toLowerCase();
+    let list = S.stations.filter((s) =>
+      (!q || `${s.station_name} ${s.area}`.toLowerCase().includes(q)) &&
+      (catFilter === null || (catFilter === "offline" ? s.is_stale : !s.is_stale && s.aqi_category === catFilter)));
+    list.sort((a, b) => {
+      if (a.is_stale !== b.is_stale) return a.is_stale ? 1 : -1;
+      const [x, y] = [a[sortKey], b[sortKey]];
+      return (x > y ? 1 : x < y ? -1 : 0) * sortDir;
+    });
+    if (!list.length) {
+      tb.append(el("tr", {}, Object.assign(el("td", { className: "empty" }, "No station matches. Clear the search or pick another category."), { colSpan: 5 })));
+      return;
+    }
+    for (const s of list) {
+      const col = s.is_stale ? "#c8d5de" : colorOf(s.aqi_category);
+      const fill = el("i"); fill.style.width = `${Math.min(100, (s.aqi / 400) * 100)}%`; fill.style.background = col;
+      const tag = el("span", { className: "tag" }, s.is_stale ? "Offline" : s.aqi_category);
+      tag.style.background = s.is_stale ? "#eef2f5" : col + "33";
+      const tr = el("tr", { className: (s.is_stale ? "off" : "") + (s.station_key === selected ? " sel" : ""), tabIndex: 0 },
+        el("td", {}, el("b", {}, s.station_name), el("div", { style: "color:var(--mist);font-size:13px" }, s.area || "")),
+        el("td", { className: "n" }, el("div", { className: "bar-cell" }, el("span", { className: "mini" }, fill), el("b", {}, String(s.aqi)))),
+        el("td", {}, tag),
+        el("td", {}, POLL[s.prominent_pollutant] || s.prominent_pollutant || "–"),
+        el("td", {}, fmtS(s.observed_hour)));
+      tr.dataset.key = s.station_key;
+      tr.addEventListener("click", () => select(s.station_key, false));
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter") select(s.station_key, false); });
+      tb.append(tr);
+    }
+  }
+  function sorting() {
+    for (const th of document.querySelectorAll("th[data-k]")) {
+      th.querySelector("button").addEventListener("click", () => {
+        const k = th.dataset.k;
+        sortDir = sortKey === k ? -sortDir : (k === "aqi" || k === "observed_hour" ? -1 : 1);
+        sortKey = k;
+        for (const o of document.querySelectorAll("th[data-k]")) o.setAttribute("aria-sort", "none");
+        th.setAttribute("aria-sort", sortDir > 0 ? "ascending" : "descending");
+        rows();
+      });
+    }
+    $("q").addEventListener("input", (e) => { query = e.target.value; rows(); });
+  }
+
+  // ---------- pipeline
+  function pipeline() {
+    const ok = S.sources.filter((s) => s.success_pct_24h >= 99).length;
+    const lastRun = S.runs[0];
+    const failing = S.runs.slice(0, 3).some((r) => r.status === "failed");
+    const h = $("health"); h.textContent = "";
+    const dot = el("span", { className: "pulse" + (failing ? " bad" : ok < S.sources.length ? " warn" : "") });
+    h.append(dot, el("span", {}, el("b", {}, failing ? "Pipeline needs attention" : ok < S.sources.length ? "Pipeline running, one source degraded" : "Pipeline healthy"),
+      lastRun ? `, last run ${ago(lastRun.started_at)}` : ""));
+
+    const box = $("sources");
+    const names = { cpcb: "CPCB (data.gov.in)", openaq: "OpenAQ", open_meteo: "Open-Meteo weather" };
+    for (const s of S.sources) {
+      const m = el("i"); m.style.width = `${s.success_pct_24h}%`;
+      m.style.background = s.success_pct_24h >= 99 ? "var(--ok)" : s.success_pct_24h >= 80 ? "var(--warn)" : "var(--bad)";
+      const d = el("span", { className: s.success_pct_24h >= 99 ? "ok-dot" : s.success_pct_24h >= 80 ? "warn-dot" : "bad-dot" });
+      box.append(el("div", { className: "src" },
+        el("div", { className: "name" }, d, names[s.source] || s.source),
+        el("div", { className: "pct" }, `${s.success_pct_24h}%`),
+        el("div", { className: "meter" }, m),
+        el("div", { className: "sub" }, `Typical response ${Math.round(s.median_latency_ms)} ms. Last success ${s.last_ok ? ago(s.last_ok) : "not in 24 h"}.`)));
+    }
+
+    const runs = [...S.runs].reverse(), rb = $("runs");
+    const maxS = Math.max(...runs.map((r) => r.seconds || 0), 1);
+    const color = { success: "var(--ok)", partial: "var(--warn)", failed: "var(--bad)", running: "var(--accent)" };
+    const label = { hourly_pipeline: "Hourly run", daily_rollup: "Daily rollup", backfill: "Backfill", silver: "Silver load",
+      backfill_ingest: "Backfill ingest", ingest: "Ingest", dbt: "dbt build" };
+    const info = (r) => { const ri = $("runInfo"); ri.textContent = "";
+      ri.append(el("b", {}, `${label[r.flow] || r.flow}: ${r.status}`), `, started ${fmt(r.started_at)} IST` + (r.seconds != null ? `, took ${r.seconds} s` : "")); };
+    for (const r of runs) {
+      const b = el("button", { type: "button", "aria-label": `${label[r.flow] || r.flow}, ${r.status}, ${fmt(r.started_at)}` });
+      b.style.height = `${12 + 88 * Math.log1p(r.seconds || 0) / Math.log1p(maxS)}%`; // log: an 8 h backfill must not flatten 30 s hourly runs
+      b.style.background = color[r.status] || "var(--mist)";
+      b.addEventListener("pointerenter", () => info(r)); b.addEventListener("focus", () => info(r)); b.addEventListener("click", () => info(r));
+      rb.append(b);
+    }
+    if (runs.length) $("runsFrom").textContent = fmtS(runs[0].started_at);
+
+    const passed = S.dq.filter((c) => c.passed).length;
+    $("dqBig").textContent = `${passed}/${S.dq.length}`;
+    const words = {
+      completeness_station_hours: "Share of expected station-hours that arrived in the last 24 h",
+      aqi_vs_cpcb_published: "Our AQI against CPCB's own published value",
+      value_range: "Readings inside physically plausible ranges",
+      stuck_rate_pct: "Sensors repeating the same value for hours",
+      spike_rate_pct: "Sudden implausible jumps",
+      quarantine_rate_pct: "Rows set aside for failing checks",
+      row_count_anomaly: "Row volume compared with recent runs",
+      reconciliation_unbalanced: "Every raw row accounted for in clean tables",
+      schema_drift_fields: "Unexpected changes in source payloads",
+      silver_vs_fact_rows: "Warehouse fact matches the clean layer",
+      fact_ri_station: "Every reading links to a known station",
+      fact_ri_time: "Every reading links to a calendar hour",
+      fact_not_null_keys: "No readings with missing keys",
+    };
+    const dq = $("dq");
+    for (const c of [...S.dq].sort((a, b) => a.passed - b.passed)) {
+      const dotc = c.passed ? "ok-dot" : c.severity === "critical" ? "bad-dot" : "warn-dot";
+      const obs = c.observed_value != null ? Math.round(c.observed_value * 10) / 10 : null;
+      const det = el("details", { className: "dq" },
+        el("summary", {}, el("span", { className: dotc }), words[c.check_name] || c.check_name.replaceAll("_", " ")),
+        el("p", {}, `${c.passed ? "Passed" : c.severity === "critical" ? "Failed (critical)" : "Warning"}. ` +
+          (obs != null ? `Measured ${obs}` : "No measurement") + (c.threshold != null ? `, limit ${c.threshold}. ` : ". ") +
+          `Check: ${c.check_name} on ${c.table_name}.`));
+      if (!c.passed) det.open = true;
+      dq.append(det);
+    }
+
+    const t = S.totals, nf = (n) => Number(n).toLocaleString("en-IN");
+    const days = Math.round((new Date(t.history_to) - new Date(t.history_from)) / 864e5);
+    $("totals").append(
+      el("div", {}, el("b", {}, nf(t.silver_readings)), "clean hourly readings stored"),
+      el("div", {}, el("b", {}, `${days} days`), `of history since ${new Date(t.history_from).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", month: "short", year: "numeric" })}`),
+      el("div", {}, el("b", {}, nf(t.quarantined)), "rows quarantined, none silently dropped"),
+      el("div", {}, el("b", {}, String(S.stations.length)), "stations tracked"));
+  }
+
+  fetch("status.json", { cache: "no-store" })
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then((data) => {
+      S = data;
+      hero(); trend(); map(); chips(); sorting(); rows(); pipeline();
+      const first = S.stations.find((s) => !s.is_stale) || S.stations[0];
+      if (first) select(first.station_key, false);
+    })
+    .catch(() => { $("err").style.display = "block"; $("health").textContent = "Snapshot unavailable"; });
+})();
+</script>
+</body>
+</html>

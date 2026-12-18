@@ -50,6 +50,10 @@ class Settings(BaseSettings):
     telegram_bot_token: SecretStr | None = None
     telegram_chat_id: str | None = None
 
+    # status page (Phase 6): export status.json after each hourly run; deploy if a token is set
+    status_export: bool = True
+    vercel_token: SecretStr | None = None
+
     # runtime
     log_level: str = "INFO"
     use_os_truststore: bool = True
@@ -59,6 +63,7 @@ class Settings(BaseSettings):
         "openaq_api_key",
         "telegram_bot_token",
         "telegram_chat_id",
+        "vercel_token",
         mode="before",
     )
     @classmethod

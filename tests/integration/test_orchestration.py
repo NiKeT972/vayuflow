@@ -82,7 +82,11 @@ class TestDeps(st.Deps):
         return S()
 
 
-FAST = st.Steps(dbt=lambda deps, args: None, dq=lambda deps, run_id, sources, fresh: [])
+FAST = st.Steps(
+    dbt=lambda deps, args: None,
+    dq=lambda deps, run_id, sources, fresh: [],
+    publish=lambda deps: None,
+)
 
 
 @pytest.fixture()
@@ -160,7 +164,7 @@ def test_backfill_resumes_after_crash(pg, deps, target_hour):
             raise RuntimeError("simulated crash in chunk 2")
         return st.step_ingest(*a, **kw)
 
-    crashy = st.Steps(ingest=crashing_ingest, dbt=FAST.dbt, dq=FAST.dq)
+    crashy = st.Steps(ingest=crashing_ingest, dbt=FAST.dbt, dq=FAST.dq, publish=FAST.publish)
     with pytest.raises(RuntimeError, match="chunk 2"):
         st.run_backfill(deps, start, end, chunk_hours=1, steps=crashy, build_marts=False)
     assert pg.execute("SELECT count(*) FROM ops.backfill_checkpoints").fetchone()[0] == 1
@@ -174,6 +178,41 @@ def test_backfill_resumes_after_crash(pg, deps, target_hour):
         == 0
     )
     assert _runs(pg, "backfill") == ["failed", "success"]
+
+
+def test_backfill_chunk_with_failed_source_is_retried_not_skipped(pg, deps, target_hour):
+    """A chunk where a source failed must not be checkpointed, or re-running the same
+    backfill would skip it and leave a silent gap (seen live: a DNS failure in one chunk)."""
+    start, end = target_hour - timedelta(hours=2), target_hour
+    calls = {"n": 0}
+
+    def flaky_ingest(*a, **kw):
+        calls["n"] += 1
+        res = st.step_ingest(*a, **kw)
+        if calls["n"] == 2:
+            res.failed_sources = ["openaq"]
+        return res
+
+    flaky = st.Steps(ingest=flaky_ingest, dbt=FAST.dbt, dq=FAST.dq, publish=FAST.publish)
+    out = st.run_backfill(deps, start, end, chunk_hours=1, steps=flaky, build_marts=False)
+    assert [c["failed_sources"] for c in out["incomplete_chunks"]] == [["openaq"]]
+    assert pg.execute("SELECT count(*) FROM ops.backfill_checkpoints").fetchone()[0] == 1
+    assert _runs(pg, "backfill") == ["partial"]
+    assert any(a[0].startswith("partial:backfill:") for a in _alerts(pg))
+
+    again = st.run_backfill(deps, start, end, chunk_hours=1, steps=FAST, build_marts=False)
+    assert (again["processed"], again["skipped_done"], again["incomplete_chunks"]) == (1, 1, [])
+    assert pg.execute("SELECT count(*) FROM ops.backfill_checkpoints").fetchone()[0] == 2
+
+
+def test_status_publish_failure_never_changes_the_run(pg, deps, target_hour):
+    def broken_publish(_deps):
+        raise RuntimeError("vercel down")
+
+    steps = st.Steps(dbt=FAST.dbt, dq=FAST.dq, publish=broken_publish)
+    assert st.run_hourly(deps, target_hour, steps=steps) == "success"
+    assert _runs(pg, "hourly_pipeline") == ["success"]
+    assert not any(a[0].startswith("run_failed") for a in _alerts(pg))
 
 
 def test_hourly_full_pipeline_with_dbt_and_dq(pg, deps, target_hour):

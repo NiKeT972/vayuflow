@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.git
+.venv
+data
+docs
+tests
+status-page
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+dbt/vayuflow_dbt/target
+dbt/vayuflow_dbt/logs
+dbt/vayuflow_dbt/dbt_packages

@@ -5,7 +5,7 @@ PY := .venv/Scripts/python
 endif
 VF := $(PY) -m vayuflow.cli
 
-.PHONY: install up down migrate ingest silver dbt dbt-docs run-hourly run-daily backfill serve bench bench-compare probe lint fmt test test-unit
+.PHONY: install up down migrate ingest silver dbt dbt-docs run-hourly run-daily backfill serve bench bench-compare status status-deploy status-preview probe lint fmt test test-unit
 
 install:
 	$(PY) -m pip install -e ".[dev]"
@@ -47,6 +47,15 @@ backfill:
 
 serve:
 	$(VF) serve
+
+status:  ## export status-page/public/status.json from the warehouse
+	$(VF) status-export
+
+status-deploy:  ## export, then deploy status-page/ to Vercel (needs VERCEL_TOKEN in .env)
+	$(VF) status-export --deploy
+
+status-preview:  ## serve the status page on http://127.0.0.1:8765
+	python -m http.server 8765 --bind 127.0.0.1 --directory status-page/public
 
 bench:  ## make bench LABEL=baseline [DBT=1]
 	$(VF) bench --label $(LABEL) $(if $(DBT),--dbt)
