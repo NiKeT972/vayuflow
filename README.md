@@ -75,6 +75,10 @@ flowchart LR
   - `ops.pipeline_runs` records every run with per-stage metrics
   - structured JSON logs, with no secrets and no API keys in URLs
   - Telegram alerts with cooldowns and recovery messages
+- **Streaming (optional Kafka):** every landed page is also published to a log-compacted
+  topic. Consumers commit offsets only after success, retry, and park bad messages in a
+  dead-letter topic. One consumer raises spike alerts within seconds; replay rebuilds the
+  bronze lake with no API calls. [Design and guarantees](docs/streaming.md).
 - **Late data and recovery:** the daily run re-pulls the last 48 h, so readings published
   late still land within a day. A `pg-backup` service keeps 7 days of nightly, verified
   warehouse dumps ([restore steps](docs/runbook.md#backups-and-restore)).
@@ -108,6 +112,8 @@ vayuflow serve                                        # schedules: hourly + dail
 | `vayuflow status-export [--deploy]` | Write `status.json`, optionally deploy to Vercel |
 | `docker compose --profile app up -d` | Run the pipeline itself in a container |
 
+| `vayuflow stream init` / `alerts` / `replay` / `lag` | The Kafka streaming path ([docs](docs/streaming.md)) |
+
 Kafka (`--profile streaming`) and Spark (`--profile spark`) are optional profiles. The core
 stack runs without them.
 
@@ -138,8 +144,9 @@ tests/          unit · integration (embedded Postgres) · idempotency
 
 ## Testing and CI
 
-`pytest` runs 69 tests: unit, idempotency, and integration tests against an embedded
-Postgres 16 (pgserver) and mongomock. No Docker and no API keys are needed.
+`pytest` runs 89 tests: unit, idempotency, and integration tests against an embedded
+Postgres 16 (pgserver) and mongomock. No API keys are needed; the Kafka tests use a
+real broker (a CI service container, or `--profile streaming` locally) and skip without one.
 
 GitHub Actions runs:
 - pre-commit: ruff, ruff-format and gitleaks

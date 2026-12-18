@@ -18,6 +18,7 @@ build/
 # data (lake + checkpoints are runtime artefacts)
 data/lake/
 data/checkpoints/
+data/replay/
 docs/probe_raw/
 
 # dbt

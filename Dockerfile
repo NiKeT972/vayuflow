@@ -30,7 +30,7 @@ RUN chmod +x /usr/local/bin/pipx-ca
 COPY pyproject.toml README.md ./
 RUN --mount=type=secret,id=extra_ca,required=false \
     mkdir -p src/vayuflow && touch src/vayuflow/__init__.py \
-    && pipx-ca install -e . && rm -rf src
+    && pipx-ca install -e ".[streaming]" && rm -rf src
 
 COPY src ./src
 COPY sql ./sql

@@ -92,12 +92,14 @@ def step_ingest(
     window: tuple[datetime, datetime] | None = None,
     flow: str = "ingest",
 ) -> IngestResult:
+    from vayuflow.streaming.kafka import make_publisher
+
     srcs = deps.sources(sources)
     with deps.pg() as conn, deps.http() as client:
         res = run_ingest(
             target_hour=hour, sources=srcs, contracts=_contracts(), client=client,
             mongo=deps.mongo(), lake=deps.lake(), ops=postgres.OpsStore(conn), flow=flow,
-            window=window,
+            window=window, publisher=make_publisher(deps.settings),
         )  # fmt: skip
     if res.status == "failed":  # every source failed: worth a retry
         raise RuntimeError(f"ingest failed for every source: {res.failed_sources}")

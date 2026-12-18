@@ -30,6 +30,13 @@ shows IST.
 
 Run only one scheduler: either `serve` or the `app` profile, never both.
 
+**Streaming (optional):** `docker compose --profile streaming up -d`, set
+`KAFKA_BOOTSTRAP=localhost:9092` in `.env`, then run `vayuflow stream init` once. Ingest
+then also publishes every page, and the `stream-alerts` container raises spike alerts.
+Check `vayuflow stream lag`: lag that keeps growing means the consumer is stuck or down.
+Messages that failed are in `vayuflow.bronze.pages.dlq`, with the reason in the
+`dlq.error` header. Design and guarantees: [streaming.md](streaming.md).
+
 ## 3. Is it healthy?
 
 Look at the status page or the Prefect UI first. Then query directly:
@@ -137,12 +144,15 @@ WHERE quarantined_at > now() - interval '24 hours' GROUP BY 1, 2 ORDER BY 3 DESC
 | Data appears hours "in the future" or the hourly run fetches nothing | PC clock out of sync | Windows *Settings → Time → Sync now* |
 | `ConnectionResetError [WinError 10054]` tracebacks at exit | Prefect client and asyncio on Windows closing sockets | Harmless noise; the run status is what counts |
 | OpenAQ `429` | Hourly request quota (2,000/h) | The rate limiter backs off on its own. Backfills pause and resume. |
+| Kafka consumer logs `SESSTMOUT` / `REQTMOUT` after the laptop sleeps | The broker dropped the consumer's session while the machine slept | Nothing to do: it rejoins the group and resumes from its last committed offset |
 | Spark silver hangs on bare Windows | Local PySpark/Hadoop on Windows | Use the default pandas engine, or `--profile spark` in Docker |
 
 ## 8. Resource budget
 
 Core stack limits: Postgres 1 GB, MongoDB 1 GB, Prefect 512 MB, pg-backup 128 MB. The optional `pipeline`
-container is 1.5 GB. Everything stays under 8 GB, with Kafka and Spark off by default.
+container is 1.5 GB. The streaming profile adds Kafka (1 GB, 384 MB heap) and the
+stream-alerts consumer (256 MB). Everything stays under 8 GB, with Kafka and Spark off by
+default.
 
 Disk: about 425 MB per year of silver readings, a similar amount for the fact table, plus the
 Parquet lake.

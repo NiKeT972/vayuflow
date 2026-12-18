@@ -68,3 +68,32 @@ def test_schema_drift_is_recorded_and_run_continues(
         pg.execute("SELECT field, change FROM ops.schema_drift WHERE source='cpcb'").fetchall()
     )
     assert drift == {("aqi_bucket", "added"), ("country", "missing")}
+
+
+class _RecordingPublisher:
+    def __init__(self, *, close_raises: bool = False):
+        self.keys: list[str] = []
+        self.close_raises = close_raises
+
+    def publish(self, page, run_id, ingested_at):
+        self.keys.append(page.request_key)
+
+    def close(self):
+        if self.close_raises:
+            raise RuntimeError("broker unreachable")
+        return {"sent": len(self.keys), "delivered": len(self.keys), "failed": 0}
+
+
+@pytest.mark.parametrize("close_raises", [False, True])
+def test_landed_pages_are_published_and_kafka_never_fails_the_run(
+    pg, ops, mongo, lake, sources, mocked_apis, target_hour, close_raises
+):
+    pub = _RecordingPublisher(close_raises=close_raises)
+    with httpx.Client() as client:
+        res = run_ingest(target_hour=target_hour, sources=sources, contracts=CONTRACTS,
+                         client=client, mongo=mongo, lake=lake, ops=ops,
+                         publisher=pub)  # fmt: skip
+    assert res.status == "success"
+    landed = {r[0] for r in pg.execute("SELECT request_key FROM bronze_meta.ingest_manifest")}
+    assert set(pub.keys) == landed and pub.keys  # every landed page, and only those
+    assert ("error" in res.metrics["kafka"]) is close_raises

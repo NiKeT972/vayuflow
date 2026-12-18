@@ -33,6 +33,7 @@ dependencies = [
 [project.optional-dependencies]
 # Added phase by phase so the core install stays small.
 spark = ["pyspark>=3.5,<4"]  # needs Java 17; the pandas engine runs without it
+streaming = ["confluent-kafka>=2.6,<3"]  # Kafka client (librdkafka); only with --profile streaming
 dev = [
     "ruff==0.17.7",  # keep in step with .pre-commit-config.yaml
     "pre-commit>=3.7",
@@ -41,6 +42,7 @@ dev = [
     "respx>=0.21",
     "mongomock>=4.1",
     "pgserver>=0.1.4",  # embedded Postgres 16 for tests without Docker
+    "confluent-kafka>=2.6,<3",  # so the streaming unit tests always run
 ]
 
 [project.scripts]
@@ -81,4 +83,5 @@ markers = [
     "integration: needs Docker services (Postgres/Mongo)",
     "live: calls real external APIs",
     "spark: needs PySpark + Java",
+    "kafka: needs a Kafka broker (KAFKA_BOOTSTRAP, default localhost:9092)",
 ]

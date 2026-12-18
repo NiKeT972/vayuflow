@@ -7,6 +7,7 @@ vayuflow backfill --start 2026-11-01 --end 2026-11-30 [--chunk-hours 720]
 vayuflow serve                               (schedules: hourly, daily; backfill on demand)
 vayuflow dbt build [any dbt args]   (credentials from .env)
 vayuflow silver [--start 2026-12-15T00:00Z] [--end 2026-12-15T06:00Z] [--engine pandas|spark]
+vayuflow stream init|alerts|replay|lag      (Kafka; needs KAFKA_BOOTSTRAP)
 """
 
 from __future__ import annotations
@@ -46,6 +47,7 @@ def cmd_ingest(args: argparse.Namespace) -> int:
     from vayuflow.ingest.runner import run_ingest
     from vayuflow.storage import mongo, postgres
     from vayuflow.storage.lake import LakeWriter
+    from vayuflow.streaming.kafka import make_publisher
 
     s = get_settings()
     names = [x.strip() for x in args.sources.split(",")] if args.sources else None
@@ -63,6 +65,7 @@ def cmd_ingest(args: argparse.Namespace) -> int:
             mongo=mongo.MongoSink(mongo.connect(s.mongo_uri.get_secret_value(), s.mongo_db)),
             lake=LakeWriter(s.lake_root),
             ops=postgres.OpsStore(conn),
+            publisher=make_publisher(s),
         )
     return {"success": 0, "partial": 0}.get(result.status, 1)
 
@@ -128,6 +131,89 @@ def cmd_status_export(args: argparse.Namespace) -> int:
             log.error("status.deploy_skipped", reason="VERCEL_TOKEN is not set in .env")
             return 1
         return 0 if status.deploy(s.vercel_token.get_secret_value()) else 1
+    return 0
+
+
+def _kafka() -> tuple[str, str]:
+    s = get_settings()
+    if not s.kafka_bootstrap:
+        raise SystemExit(
+            "KAFKA_BOOTSTRAP is not set (e.g. localhost:9092 with --profile streaming)"
+        )
+    return s.kafka_bootstrap, s.kafka_topic_prefix
+
+
+def cmd_stream_init(_: argparse.Namespace) -> int:
+    from vayuflow.streaming.kafka import ensure_topics
+
+    ensure_topics(*_kafka())
+    return 0
+
+
+def cmd_stream_alerts(_: argparse.Namespace) -> int:
+    """Long-running: spike alerts from the page topic. Stops cleanly on Ctrl+C / SIGTERM."""
+    import signal
+
+    from vayuflow.ops.alerts import Alerter
+    from vayuflow.storage import postgres
+    from vayuflow.streaming import kafka
+    from vayuflow.streaming.handlers import SpikeAlerts, station_names
+
+    bootstrap, prefix = _kafka()
+    s = get_settings()
+    stop = {"now": False}
+    signal.signal(signal.SIGTERM, lambda *_: stop.update(now=True))
+    group = "spike-alerts"
+    consumer = kafka.make_consumer(bootstrap, group, from_beginning=False)
+    consumer.subscribe([kafka.pages_topic(prefix)])
+    token = s.telegram_bot_token.get_secret_value() if s.telegram_bot_token else None
+    try:
+        with postgres.connect(s.postgres_dsn) as conn:
+            conn.autocommit = True  # each alert row is its own write
+            handler = SpikeAlerts(Alerter(conn, token, s.telegram_chat_id),
+                                  station_names=station_names(conn))  # fmt: skip
+            log.info("stream.alerts_started", group=group)
+            stats = kafka.consume(consumer, handler, dlq=kafka.make_dlq_producer(bootstrap),
+                                  dlq_topic_name=kafka.dlq_topic(prefix), group=group,
+                                  should_stop=lambda: stop["now"])  # fmt: skip
+    except KeyboardInterrupt:
+        stats = None
+    finally:
+        consumer.close()  # leaves the group cleanly; committed offsets are kept
+    log.info("stream.alerts_stopped", **(vars(stats) if stats else {}))
+    return 0
+
+
+def cmd_stream_replay(args: argparse.Namespace) -> int:
+    """Rebuild a bronze lake from the compacted topic, without calling any API."""
+    import uuid
+
+    from vayuflow.streaming import kafka
+    from vayuflow.streaming.handlers import Replayer
+
+    bootstrap, prefix = _kafka()
+    group = f"replay-{uuid.uuid4().hex[:8]}"  # a fresh group always starts at offset 0
+    consumer = kafka.make_consumer(bootstrap, group, from_beginning=True, eof=True)
+    consumer.subscribe([kafka.pages_topic(prefix)])
+    handler = Replayer(args.lake_root)
+    try:
+        stats = kafka.consume(consumer, handler, dlq=kafka.make_dlq_producer(bootstrap),
+                              dlq_topic_name=kafka.dlq_topic(prefix), group=group,
+                              stop_at_end=True)  # fmt: skip
+    finally:
+        consumer.close()
+    log.info("stream.replay_done", group=group, lake_root=args.lake_root, pages=handler.pages,
+             records=handler.records, source_hours=len(handler.hours),
+             dead_lettered=stats.dead_lettered)  # fmt: skip
+    return 0 if not stats.dead_lettered else 1
+
+
+def cmd_stream_lag(_: argparse.Namespace) -> int:
+    from vayuflow.streaming.kafka import lag
+
+    rows = lag(*_kafka(), ["spike-alerts"])
+    for r in rows:
+        log.info("stream.lag", **r)
     return 0
 
 
@@ -226,6 +312,23 @@ def main(argv: list[str] | None = None) -> int:
     se = sub.add_parser("status-export", help="write status-page/public/status.json")
     se.add_argument("--deploy", action="store_true", help="then deploy to Vercel (VERCEL_TOKEN)")
     se.set_defaults(func=cmd_status_export)
+
+    st = sub.add_parser("stream", help="Kafka streaming path (--profile streaming)")
+    stsub = st.add_subparsers(dest="stream_cmd", required=True)
+    stsub.add_parser("init", help="create the topics (idempotent)").set_defaults(
+        func=cmd_stream_init
+    )
+    stsub.add_parser("alerts", help="run the spike-alert consumer").set_defaults(
+        func=cmd_stream_alerts
+    )
+    rp = stsub.add_parser("replay", help="rebuild a bronze lake from the topic")
+    rp.add_argument(
+        "--lake-root",
+        default="data/replay/lake",
+        help="where to write (default keeps the live lake untouched)",
+    )
+    rp.set_defaults(func=cmd_stream_replay)
+    stsub.add_parser("lag", help="consumer lag per partition").set_defaults(func=cmd_stream_lag)
 
     dbt = sub.add_parser("dbt", help="run dbt with credentials from .env (default: build)")
     dbt.add_argument("dbt_args", nargs=argparse.REMAINDER)

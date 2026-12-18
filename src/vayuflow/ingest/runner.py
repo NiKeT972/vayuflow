@@ -8,7 +8,8 @@ Failure semantics:
 * every source failing marks the run ``failed``.
 
 Per page, the write order is Mongo -> lake -> manifest. The manifest row is written last, so
-a manifest row means the page is fully landed.
+a manifest row means the page is fully landed. With a ``publisher`` (KAFKA_BOOTSTRAP set), the
+landed page is then also published to Kafka; publishing never changes the run's status.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from vayuflow.logs import get_logger
 from vayuflow.storage.lake import LakeWriter
 from vayuflow.storage.mongo import MongoSink
 from vayuflow.storage.postgres import OpsStore
+from vayuflow.streaming.kafka import Publisher
 
 log = get_logger(__name__)
 
@@ -63,6 +65,7 @@ def run_ingest(
     ops: OpsStore,
     flow: str = "ingest",
     window: tuple[datetime, datetime] | None = None,
+    publisher: Publisher | None = None,
 ) -> IngestResult:
     """Land ``target_hour`` (or, for backfills, ``window`` labelled as target_hour) in bronze.
 
@@ -105,6 +108,8 @@ def run_ingest(
             ingested_at = utc_now()
             for page in outcome.pages:
                 _land(page, run_id, ingested_at, mongo, lake, ops)
+                if publisher is not None:  # after landing: bronze stays the source of truth
+                    publisher.publish(page, run_id, ingested_at)
 
             # schema drift, per entity across all pages of this source
             by_entity: dict[str, list[dict[str, Any]]] = {}
@@ -148,6 +153,13 @@ def run_ingest(
         except Exception:  # Postgres itself may be what died
             log.exception("ingest.finish_run_failed", run_id=run_id)
         raise
+
+    if publisher is not None:
+        try:
+            metrics["kafka"] = publisher.close()
+        except Exception as exc:  # the broker is optional; the landed data is what counts
+            metrics["kafka"] = {"error": f"{type(exc).__name__}: {exc}"[:300]}
+            log.warning("stream.close_failed", error=metrics["kafka"]["error"])
 
     if failed and len(failed) == len(sources):
         status = "failed"

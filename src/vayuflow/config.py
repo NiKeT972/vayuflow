@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     status_export: bool = True
     vercel_token: SecretStr | None = None
 
+    # streaming (Phase 7, --profile streaming): unset = the batch path runs without Kafka
+    kafka_bootstrap: str | None = None  # e.g. localhost:9092 (host) or kafka:19092 (compose)
+    kafka_topic_prefix: str = "vayuflow"
+
     # runtime
     log_level: str = "INFO"
     use_os_truststore: bool = True
@@ -64,6 +68,7 @@ class Settings(BaseSettings):
         "telegram_bot_token",
         "telegram_chat_id",
         "vercel_token",
+        "kafka_bootstrap",
         mode="before",
     )
     @classmethod
