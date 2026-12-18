@@ -10,19 +10,18 @@
 
 from contextlib import contextmanager
 from datetime import timedelta
-from urllib.parse import urlparse
 
 import httpx
 import pymongo.errors
 import pytest
 
-from tests.conftest import RID
+from tests.conftest import RID, dbt_env_from_uri
 from vayuflow.flows import steps as st
 from vayuflow.ops import health
 from vayuflow.ops.alerts import Alerter
 from vayuflow.quality.checks import Check, run_checks
 from vayuflow.storage import postgres
-from vayuflow.transform.dbt_runner import dbt_env, run_dbt
+from vayuflow.transform.dbt_runner import run_dbt
 
 pytestmark = pytest.mark.integration
 TOKEN = "123456:SECRET-TOKEN"
@@ -68,8 +67,7 @@ class TestDeps(st.Deps):
         return Alerter(conn, TOKEN, "42", client=httpx.Client())
 
     def dbt(self, args):
-        u = urlparse(self.uri)
-        env = dbt_env(u.hostname, u.port, u.username, u.password or "", u.path.lstrip("/"))
+        env = dbt_env_from_uri(self.uri)
         return run_dbt([*args, "--target-path", str(self.tmp / "t"), "--log-path",
                         str(self.tmp / "l")], env)  # fmt: skip
 

@@ -157,3 +157,17 @@ def sources():
         OpenAQSource("oaq-key-123456", 19.076, 72.8777, limiter=RateLimiter(min_interval=0)),
         OpenMeteoSource(19.076, 72.8777),
     ]
+
+
+def dbt_env_from_uri(uri: str) -> dict[str, str]:
+    """dbt env vars for a pgserver URI. libpq's parser handles both TCP (Windows) and the
+    Unix-socket form pgserver uses on Linux (``postgresql://u:@/db?host=/tmp/..``), where
+    urlparse would give hostname/port = None."""
+    from psycopg.conninfo import conninfo_to_dict
+
+    from vayuflow.transform.dbt_runner import dbt_env
+
+    d = conninfo_to_dict(uri)
+    return dbt_env(str(d.get("host") or "localhost"), int(d.get("port") or 5432),
+                   str(d.get("user") or "postgres"), str(d.get("password") or ""),
+                   str(d.get("dbname") or "postgres"))  # fmt: skip

@@ -34,7 +34,7 @@ dependencies = [
 # Added phase by phase so the core install stays small.
 spark = ["pyspark>=3.5,<4"]  # needs Java 17; the pandas engine runs without it
 dev = [
-    "ruff>=0.6",
+    "ruff==0.17.7",  # keep in step with .pre-commit-config.yaml
     "pre-commit>=3.7",
     "pytest>=8.0",
     "pytest-cov>=5.0",

@@ -5,11 +5,10 @@ Silver is seeded directly with one full IST day (2026-12-15 = 2026-12-14T18:30Z 
 2026-12-15T18:30Z) so the 16-hour rule can be met.
 """
 
-from urllib.parse import urlparse
-
 import pytest
 
-from vayuflow.transform.dbt_runner import PROJECT_DIR, dbt_env, run_dbt
+from tests.conftest import dbt_env_from_uri
+from vayuflow.transform.dbt_runner import PROJECT_DIR, run_dbt
 
 pytestmark = pytest.mark.integration
 
@@ -66,8 +65,7 @@ def seed_silver(pg):
 
 @pytest.fixture()
 def dbt(pg, pg_server, tmp_path):
-    u = urlparse(pg_server.get_uri())
-    env = dbt_env(u.hostname, u.port, u.username, u.password or "", u.path.lstrip("/"))
+    env = dbt_env_from_uri(pg_server.get_uri())
     flags = ["--target-path", str(tmp_path / "target"), "--log-path", str(tmp_path / "logs")]
     seed_silver(pg)
     return lambda *args: run_dbt([*args, *flags], env), tmp_path / "target"
