@@ -42,3 +42,6 @@ status-page/public/status.json
 
 # local Claude/editor tooling
 .claude/
+
+# warehouse dumps (pg-backup service)
+backups/

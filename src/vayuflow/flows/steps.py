@@ -35,6 +35,9 @@ from vayuflow.transform.silver_job import SilverResult, run_silver
 
 log = get_logger(__name__)
 HISTORY_SOURCES = ("openaq", "open_meteo")  # CPCB's feed has no history
+# The hourly run looks back only a few hours; OpenAQ often publishes readings later than
+# that. The daily run re-pulls this window so late data lands within a day (idempotent).
+REPULL_HOURS = 48
 
 
 @dataclass
@@ -239,11 +242,19 @@ def run_hourly(
 
 
 def run_daily(deps: Deps, *, steps: Steps | None = None) -> dict[str, Any]:
-    """Daily DQ sweep + a Telegram summary of the last 24 h."""
+    """Re-pull the last 48 h (late data), DQ sweep, and a Telegram summary of the last 24 h."""
     t = steps or Steps()
     with deps.pg() as conn:
         run_id = postgres.OpsStore(conn).start_run("daily_rollup", {})
     try:
+        now = floor_hour(utc_now())
+        try:  # recorded as its own backfill run; a failure here must not lose the summary
+            rp = run_backfill(deps, now - timedelta(hours=REPULL_HOURS), now,
+                              chunk_hours=REPULL_HOURS, steps=t, build_marts=True)  # fmt: skip
+            repull: dict[str, Any] = {"status": "partial" if rp["incomplete_chunks"] else "success",
+                                      "backfill_id": rp["backfill_id"]}  # fmt: skip
+        except Exception as exc:
+            repull = {"status": "failed", "error": f"{type(exc).__name__}: {exc}"[:300]}
         enabled = [s.name for s in deps.sources()]
         dq = t.dq(deps, run_id, enabled, True)
         with deps.pg() as conn:
@@ -252,17 +263,21 @@ def run_daily(deps: Deps, *, steps: Steps | None = None) -> dict[str, Any]:
                    WHERE flow = 'hourly_pipeline' AND started_at > now() - interval '24 hours'
                    GROUP BY 1"""
             ).fetchall())  # fmt: skip
-            city = conn.execute(
-                """SELECT round(avg(city_aqi)), max(max_station_aqi)
-                   FROM marts.agg_city_aqi_hourly
-                   WHERE observed_hour > now() - interval '24 hours'"""
-            ).fetchone()
+            city = None  # marts may not exist yet (fresh database, dbt not built)
+            if conn.execute("SELECT to_regclass('marts.agg_city_aqi_hourly')").fetchone()[0]:
+                city = conn.execute(
+                    """SELECT round(avg(city_aqi)), max(max_station_aqi)
+                       FROM marts.agg_city_aqi_hourly
+                       WHERE observed_hour > now() - interval '24 hours'"""
+                ).fetchone()
             passed = sum(r.passed for r in dq)
-            summary = {"runs": runs, "dq_pass_rate": round(100 * passed / max(len(dq), 1), 1),
+            summary = {"runs": runs, "repull_48h": repull,
+                       "dq_pass_rate": round(100 * passed / max(len(dq), 1), 1),
                        "city_aqi_avg": city[0] if city else None,
                        "max_station_aqi": city[1] if city else None}  # fmt: skip
             text = (
-                f"daily summary: hourly runs {runs or 'none'}; DQ {passed}/{len(dq)} passed; "
+                f"daily summary: hourly runs {runs or 'none'}; 48 h re-pull {repull['status']}; "
+                f"DQ {passed}/{len(dq)} passed; "
                 f"city AQI 24 h avg {summary['city_aqi_avg']}, worst station "
                 f"{summary['max_station_aqi']}."
             )

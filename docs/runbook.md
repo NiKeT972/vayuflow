@@ -23,7 +23,7 @@ shows IST.
 
 | Mode | Command | Notes |
 |---|---|---|
-| Schedules from the venv | `vayuflow serve` | Hourly at :10, daily rollup. Prefect UI: http://localhost:4200 |
+| Schedules from the venv | `vayuflow serve` | Hourly at :10. Daily at 01:00 IST: re-pulls the last 48 h to catch late OpenAQ data, then runs DQ and sends the summary. Prefect UI: http://localhost:4200 |
 | Schedules in Docker | `docker compose --profile app up -d` | The same flows in the `pipeline` container |
 | One run now | `vayuflow run hourly [--hour 2026-12-17T10:00Z]` | Exit code 0 on success or partial |
 | History | `vayuflow backfill --start 2025-12-17 --end 2026-12-16` | 30-day chunks, checkpointed, resumable |
@@ -64,9 +64,16 @@ WHERE quarantined_at > now() - interval '24 hours' GROUP BY 1, 2 ORDER BY 3 DESC
 | `run_failed:<flow>` (critical) | A run crashed (after retries) | `error_message` in `ops.pipeline_runs` names the stage. Fix the cause, then re-run that hour. Re-runs are idempotent. |
 | `recovered:<flow>` (info) | A retry succeeded | Nothing to do. |
 
-The usual warning is **`completeness_station_hours` below 75%**. It means some stations
-report gaps; Mumbai's network has several stations that go offline for days. It's a warning,
-not critical. Stations offline for more than 6 hours show as *offline* on the status page.
+**`completeness_station_hours` below 75%** (warn) means stations are dropping out:
+- **What it measures:** per source, of the stations seen in the last 48 h, how many reported
+  in each hour the source delivered. It covers the 24 settled hours before that source's
+  newest hour; the newest 2 hours are still filling in.
+- **What it ignores:** a stale or silent source. That's freshness's and source_health's job,
+  so it no longer fails just because the laptop was off.
+- **Typical values:** on 12 months of real data, OpenAQ's median is 94% and 75% sits around
+  the 20th percentile, so the warning marks a genuinely bad day.
+- **What to do:** check which stations are missing. Stations offline for more than 6 hours
+  show as *offline* on the status page.
 
 ## 5. Re-running and repairing
 
@@ -84,6 +91,27 @@ not critical. Stations offline for more than 6 hours show as *offline* on the st
   On 12 months of data this takes about 1 minute.
 - **Schema changes:** add a new file under `sql/ddl/` (numbered, idempotent), then run
   `vayuflow db migrate`.
+- **Late data:** the hourly run looks back 3 h. The daily run re-pulls the last 48 h, so a
+  reading OpenAQ publishes late lands within a day. It shows up as a `backfill` run in
+  `ops.pipeline_runs`.
+
+### Backups and restore
+
+- **What runs:** the `pg-backup` service (part of the core stack) writes a compressed
+  `pg_dump` to `./backups/` when it starts and then every 24 h. It keeps 7 days of dumps
+  (`BACKUP_KEEP_DAYS`), and older dumps in that folder are rotated out automatically.
+  12 months of data is about 24 MB per dump.
+- **Take one now:** `make backup-now`.
+- **Check a dump is readable:**
+  `docker compose exec pg-backup pg_restore --list /backups/<file>.dump`.
+- **Restore** (stop `serve` first; this replaces the warehouse's tables with the dump's):
+  ```bash
+  docker compose exec pg-backup pg_restore --clean --if-exists --no-owner \
+      -d vayuflow /backups/<file>.dump
+  vayuflow dbt build   # optional: re-derive marts and re-check tests
+  ```
+- **Not covered:** the bronze Parquet lake and MongoDB aren't in the dump. They can be
+  re-created from source with `vayuflow backfill` (about 2 h for 12 months).
 
 ## 6. Status page (Vercel)
 
@@ -113,7 +141,7 @@ not critical. Stations offline for more than 6 hours show as *offline* on the st
 
 ## 8. Resource budget
 
-Core stack limits: Postgres 1 GB, MongoDB 1 GB, Prefect 512 MB. The optional `pipeline`
+Core stack limits: Postgres 1 GB, MongoDB 1 GB, Prefect 512 MB, pg-backup 128 MB. The optional `pipeline`
 container is 1.5 GB. Everything stays under 8 GB, with Kafka and Spark off by default.
 
 Disk: about 425 MB per year of silver readings, a similar amount for the fact table, plus the

@@ -13,3 +13,4 @@ status-page
 dbt/vayuflow_dbt/target
 dbt/vayuflow_dbt/logs
 dbt/vayuflow_dbt/dbt_packages
+backups

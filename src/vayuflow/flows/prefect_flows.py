@@ -3,7 +3,7 @@
 - hourly_pipeline: ingest -> silver -> dbt -> DQ -> alerts. Tasks retry with exponential
   backoff (a blip in Mongo or an API is absorbed inside the run); the flow itself retries
   once after 2 minutes (a longer outage), alerting on each failed attempt.
-- daily_rollup: DQ sweep + Telegram summary.
+- daily_rollup: 48 h re-pull of late data, DQ sweep, Telegram summary.
 - backfill: chunked, rate-limited, resumable from ops.backfill_checkpoints.
 
 `vayuflow serve` registers all three with the Prefect server: hourly at :10 with a

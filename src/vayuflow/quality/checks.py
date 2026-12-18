@@ -104,17 +104,37 @@ SILVER_CHECKS: tuple[Check, ...] = (
     ),
     Check(
         "completeness_station_hours", "silver.readings_hourly", "warn",
-        f"""WITH active AS (
-                SELECT DISTINCT station_key, source FROM silver.readings_hourly
-                WHERE observed_hour > %(as_of)s - interval '7 days'),
+        # Per source, over the 24 settled hours before its newest hour (the newest 2 are
+        # still filling in): of stations seen in the last 48 h, how many reported in each
+        # hour the source delivered. Anchoring on the source's own newest hour and counting
+        # only delivered hours keeps this about station dropouts; a stale or silent source
+        # is freshness's and source_health's job (they used to double-count here, and CPCB,
+        # which has no history API, read as permanently missing after every backfill).
+        """WITH latest AS (
+                SELECT source, max(observed_hour) AS last_h FROM silver.readings_hourly
+                WHERE observed_hour <= %(as_of)s GROUP BY source),
+            win AS (
+                SELECT r.source, r.station_key, r.observed_hour
+                FROM silver.readings_hourly AS r JOIN latest AS l USING (source)
+                WHERE r.observed_hour > l.last_h - interval '26 hours'
+                  AND r.observed_hour <= l.last_h - interval '2 hours'),
+            active AS (
+                SELECT DISTINCT r.source, r.station_key
+                FROM silver.readings_hourly AS r JOIN latest AS l USING (source)
+                WHERE r.observed_hour > l.last_h - interval '48 hours'
+                  AND r.observed_hour <= l.last_h),
+            hours AS (SELECT source, count(DISTINCT observed_hour) AS h FROM win GROUP BY source),
             present AS (
-                SELECT count(DISTINCT (station_key, source, observed_hour)) AS n
-                FROM silver.readings_hourly WHERE {_LAST_24H})
-            SELECT 100.0 * (SELECT n FROM present)
-                   / nullif(24 * (SELECT count(*) FROM active), 0)""",
+                SELECT w.source, count(DISTINCT (w.station_key, w.observed_hour)) AS n
+                FROM win AS w JOIN active AS a USING (source, station_key) GROUP BY w.source),
+            expected AS (
+                SELECT a.source, count(*) * max(h.h) AS e
+                FROM active AS a JOIN hours AS h USING (source) GROUP BY a.source)
+            SELECT 100.0 * sum(p.n) / nullif(sum(e.e), 0)
+            FROM expected AS e JOIN present AS p USING (source)""",
         ">=", COMPLETENESS_MIN_PCT,
-        description="% of expected station-hours present in the last 24 h "
-                    "(expected = stations seen in 7 days x 24)",
+        description="% of active stations (seen in 48 h) reporting in each delivered hour "
+                    "of the 24 settled hours before each source's newest hour",
     ),
     Check(
         "row_count_anomaly", "silver.readings_hourly", "warn",

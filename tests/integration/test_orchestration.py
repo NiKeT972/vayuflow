@@ -9,7 +9,7 @@
 """
 
 from contextlib import contextmanager
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import httpx
 import pymongo.errors
@@ -211,6 +211,18 @@ def test_status_publish_failure_never_changes_the_run(pg, deps, target_hour):
     assert st.run_hourly(deps, target_hour, steps=steps) == "success"
     assert _runs(pg, "hourly_pipeline") == ["success"]
     assert not any(a[0].startswith("run_failed") for a in _alerts(pg))
+
+
+def test_daily_repulls_last_48h_then_summarises(pg, deps):
+    out = st.run_daily(deps, steps=FAST)
+    assert out["repull_48h"]["status"] == "success"
+    (params,) = pg.execute(
+        "SELECT params FROM ops.pipeline_runs WHERE flow = 'backfill'"
+    ).fetchone()
+    start, end = (datetime.fromisoformat(params[k]) for k in ("start", "end"))
+    assert end - start == timedelta(hours=st.REPULL_HOURS)
+    assert _runs(pg, "daily_rollup") == ["success"]
+    assert "48 h re-pull success" in next(a for a in _alerts(pg) if a[0] == "daily_summary")[4]
 
 
 def test_hourly_full_pipeline_with_dbt_and_dq(pg, deps, target_hour):

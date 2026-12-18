@@ -1,5 +1,5 @@
 # VayuFlow local stack.
-#   core (default):      postgres, mongo, prefect-server       ~2.5 GB RAM cap
+#   core (default):      postgres, mongo, prefect-server, pg-backup   ~2.6 GB RAM cap
 #   --profile streaming: kafka (Phase 7)
 #   --profile spark:     spark  (Phase 7)
 #   --profile app:       the pipeline container (vayuflow serve)
@@ -71,6 +71,37 @@ services:
     deploy:
       resources:
         limits: { memory: 512m }
+
+  # Nightly logical backup of the warehouse: a dump on start, then every 24 h, keeping
+  # BACKUP_KEEP_DAYS days of dumps in ./backups (older dumps there are rotated out).
+  # Written to .tmp first so a partial dump never looks like a good one.
+  # Restore: see docs/runbook.md section 5.
+  pg-backup:
+    <<: *restart
+    image: postgres:16-alpine
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-vayuflow}
+      PGUSER: ${POSTGRES_USER:-vayuflow}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-7}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          f=/backups/vayuflow_$$(date -u +%Y%m%dT%H%MZ).dump
+          if pg_dump -Fc -f "$$f.tmp"; then mv "$$f.tmp" "$$f"; echo "backup ok $$f";
+          else rm -f "$$f.tmp"; echo "backup FAILED" >&2; fi
+          find /backups -name 'vayuflow_*.dump' -mtime +$$BACKUP_KEEP_DAYS -delete
+          sleep 86400
+        done
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      postgres: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { memory: 128m }
 
   # --profile app: the pipeline itself (Prefect schedules: hourly + daily) in a container.
   # Without it, run `vayuflow serve` from the venv.

@@ -75,6 +75,9 @@ flowchart LR
   - `ops.pipeline_runs` records every run with per-stage metrics
   - structured JSON logs, with no secrets and no API keys in URLs
   - Telegram alerts with cooldowns and recovery messages
+- **Late data and recovery:** the daily run re-pulls the last 48 h, so readings published
+  late still land within a day. A `pg-backup` service keeps 7 days of nightly, verified
+  warehouse dumps ([restore steps](docs/runbook.md#backups-and-restore)).
 - **Real-world data problems, found and fixed:**
   - CPCB's feed publishes AQI *sub-indices*, not concentrations. I verified this against
     OpenAQ, so CPCB data now feeds a cross-check mart instead of the AQI maths.
