@@ -11,7 +11,9 @@ observability.
 - **Tuning:** the hourly dbt models dropped from **45 s to 10 s** (4.6x) after making the AQI
   model incremental ([case study](docs/performance_tuning.md)).
 - **Status page:** [vayuflow.vercel.app](https://vayuflow.vercel.app) shows live AQI, source
-  health and DQ results, served as a static page on Vercel.
+  health and DQ results, served as a static page on Vercel. It stays live without my laptop:
+  GitHub Actions runs the pipeline hourly against a free Neon Postgres
+  ([how it's hosted](docs/hosting.md)).
 
 ## Architecture
 
@@ -145,7 +147,7 @@ tests/          unit · integration (embedded Postgres) · idempotency
 
 ## Testing and CI
 
-`pytest` runs 94 tests: unit, idempotency, and integration tests against an embedded
+`pytest` runs 101 tests: unit, idempotency, and integration tests against an embedded
 Postgres 16 (pgserver) and mongomock. No API keys are needed; the Kafka tests use a
 real broker (a CI service container, or `--profile streaming` locally) and skip without one.
 

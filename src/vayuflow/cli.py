@@ -62,7 +62,7 @@ def cmd_ingest(args: argparse.Namespace) -> int:
             sources=sources,
             contracts=CONTRACTS,
             client=client,
-            mongo=mongo.MongoSink(mongo.connect(s.mongo_uri.get_secret_value(), s.mongo_db)),
+            mongo=mongo.make_sink(s.mongo_uri, s.mongo_db),
             lake=LakeWriter(s.lake_root),
             ops=postgres.OpsStore(conn),
             publisher=make_publisher(s),
@@ -94,7 +94,8 @@ def cmd_dbt(args: argparse.Namespace) -> int:
 
     s = get_settings()
     env = dbt_env(s.postgres_host, s.postgres_port, s.postgres_user,
-                  s.postgres_password.get_secret_value(), s.postgres_db)  # fmt: skip
+                  s.postgres_password.get_secret_value(), s.postgres_db,
+                      s.postgres_sslmode)  # fmt: skip
     return 0 if run_dbt(args.dbt_args or ["build"], env) else 1
 
 
@@ -106,7 +107,8 @@ def cmd_bench(args: argparse.Namespace) -> int:
     env = None
     if args.dbt:
         env = dbt_env(s.postgres_host, s.postgres_port, s.postgres_user,
-                      s.postgres_password.get_secret_value(), s.postgres_db)  # fmt: skip
+                      s.postgres_password.get_secret_value(), s.postgres_db,
+                      s.postgres_sslmode)  # fmt: skip
     out = run_bench(s.postgres_dsn, args.label, args.repeats, env)
     log.info("bench.written", path=str(out))
     return 0
@@ -255,6 +257,8 @@ def _prefect_env() -> None:
     import os
 
     url = get_settings().prefect_api_url
+    if os.environ.get("PREFECT_API_URL") == "":  # hosted run: no server, Prefect runs in-process
+        del os.environ["PREFECT_API_URL"]
     if url and "PREFECT_API_URL" not in os.environ:
         os.environ["PREFECT_API_URL"] = url
 

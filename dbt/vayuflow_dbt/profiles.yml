@@ -9,5 +9,6 @@ vayuflow:
       user: "{{ env_var('POSTGRES_USER', 'vayuflow') }}"
       password: "{{ env_var('DBT_ENV_SECRET_POSTGRES_PASSWORD', '') }}"
       dbname: "{{ env_var('POSTGRES_DB', 'vayuflow') }}"
+      sslmode: "{{ env_var('POSTGRES_SSLMODE', 'prefer') }}"
       schema: marts
       threads: 4

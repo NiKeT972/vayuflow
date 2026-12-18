@@ -25,7 +25,7 @@ import httpx
 from vayuflow.ingest.base import RawPage, Source, SourceError, detect_drift, floor_hour, utc_now
 from vayuflow.logs import get_logger
 from vayuflow.storage.lake import LakeWriter
-from vayuflow.storage.mongo import MongoSink
+from vayuflow.storage.mongo import MongoSink, NullSink
 from vayuflow.storage.postgres import OpsStore
 from vayuflow.streaming.kafka import Publisher
 
@@ -45,7 +45,7 @@ def _land(
     page: RawPage,
     run_id: str,
     ingested_at: datetime,
-    mongo: MongoSink,
+    mongo: MongoSink | NullSink,
     lake: LakeWriter,
     ops: OpsStore,
 ) -> None:
@@ -60,7 +60,7 @@ def run_ingest(
     sources: Sequence[Source],
     contracts: dict[tuple[str, str], frozenset[str]],
     client: httpx.Client,
-    mongo: MongoSink,
+    mongo: MongoSink | NullSink,
     lake: LakeWriter,
     ops: OpsStore,
     flow: str = "ingest",

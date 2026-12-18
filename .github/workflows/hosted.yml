@@ -1,0 +1,92 @@
+# Always-on copy of the pipeline: GitHub's scheduler + Neon's free Postgres + Vercel.
+# Runs the same CLI as the laptop. Off until the repository variable HOSTED_ENABLED is
+# "true" (Settings > Secrets and variables > Actions > Variables), so forks stay quiet.
+# Setup and trade-offs: docs/hosting.md.
+name: hosted
+
+on:
+  schedule:
+    - cron: "17 * * * *"  # hourly; off the hour, when GitHub's scheduler is least delayed
+    - cron: "40 0 * * *"  # daily rollup, 06:10 IST
+  workflow_dispatch:
+    inputs:
+      flow:
+        description: "hourly, daily, or seed (create tables and backfill the last 30 days)"
+        type: choice
+        options: [hourly, daily, seed]
+        default: hourly
+
+# One run at a time: the daily rollup waits for an hourly run instead of racing it.
+concurrency:
+  group: hosted-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    if: vars.HOSTED_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+      DATA_GOV_IN_API_KEY: ${{ secrets.DATA_GOV_IN_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      # identifiers of the status-page project, not credentials
+      VERCEL_ORG_ID: team_NHgQN1I0JTt5C4ntCp3lVaYo
+      VERCEL_PROJECT_ID: prj_8grbmGZA6bFMuOODXXiX5zJ49VQl
+      MONGO_URI: ""            # bronze is the Parquet lake alone; kept below as an artifact
+      PREFECT_API_URL: ""      # no Prefect server: flows run in-process
+      PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+      RETENTION_DAYS: "60"     # Neon's free tier is 0.5 GB
+      USE_OS_TRUSTSTORE: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: pip install -e .
+
+      - name: Pick the flow
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "flow=${{ inputs.flow }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "40 0 * * *" ]; then
+            echo "flow=daily" >> "$GITHUB_OUTPUT"
+          else
+            echo "flow=hourly" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Migrate (idempotent)
+        run: vayuflow db migrate
+
+      - name: Seed the last 30 days
+        if: steps.pick.outputs.flow == 'seed'
+        run: vayuflow backfill --start "$(date -u -d '30 days ago' +%F)" --end "$(date -u +%F)"
+
+      - name: Run the ${{ steps.pick.outputs.flow }} flow
+        if: steps.pick.outputs.flow != 'seed'
+        run: vayuflow run ${{ steps.pick.outputs.flow }}
+
+      - name: Publish the status page
+        if: always() && steps.pick.outputs.flow == 'seed'
+        run: vayuflow status-export --deploy
+
+      # The runner's disk is thrown away: keep this run's raw responses for a week.
+      - name: Keep the bronze lake
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bronze-${{ github.run_id }}
+          path: data/lake
+          retention-days: 7
+          if-no-files-found: ignore

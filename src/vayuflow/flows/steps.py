@@ -21,6 +21,7 @@ from typing import Any
 import httpx
 import psycopg
 
+from vayuflow import retention
 from vayuflow.config import Settings, get_settings
 from vayuflow.ingest.base import Source, floor_hour, utc_now
 from vayuflow.ingest.runner import IngestResult, run_ingest
@@ -30,7 +31,7 @@ from vayuflow.ops.alerts import Alerter
 from vayuflow.quality.checks import CheckResult, default_checks, run_checks
 from vayuflow.storage import postgres
 from vayuflow.storage.lake import LakeWriter
-from vayuflow.storage.mongo import MongoSink
+from vayuflow.storage.mongo import MongoSink, NullSink
 from vayuflow.transform.silver_job import SilverResult, run_silver
 
 log = get_logger(__name__)
@@ -51,11 +52,10 @@ class Deps:
         with postgres.connect(self.settings.postgres_dsn) as conn:
             yield conn
 
-    def mongo(self) -> MongoSink:
+    def mongo(self) -> MongoSink | NullSink:
         from vayuflow.storage import mongo
 
-        s = self.settings
-        return MongoSink(mongo.connect(s.mongo_uri.get_secret_value(), s.mongo_db))
+        return mongo.make_sink(self.settings.mongo_uri, self.settings.mongo_db)
 
     def lake(self) -> LakeWriter:
         return LakeWriter(self.settings.lake_root)
@@ -80,7 +80,8 @@ class Deps:
 
         s = self.settings
         env = dbt_env(s.postgres_host, s.postgres_port, s.postgres_user,
-                      s.postgres_password.get_secret_value(), s.postgres_db)  # fmt: skip
+                      s.postgres_password.get_secret_value(), s.postgres_db,
+                      s.postgres_sslmode)  # fmt: skip
         return run_dbt(args, env)
 
 
@@ -259,7 +260,9 @@ def run_daily(deps: Deps, *, steps: Steps | None = None) -> dict[str, Any]:
             repull = {"status": "failed", "error": f"{type(exc).__name__}: {exc}"[:300]}
         enabled = [s.name for s in deps.sources()]
         dq = t.dq(deps, run_id, enabled, True)
+        days = getattr(deps.settings, "retention_days", None)
         with deps.pg() as conn:
+            pruned = retention.prune(conn, days, utc_now()) if days else None
             runs = dict(conn.execute(
                 """SELECT status, count(*) FROM ops.pipeline_runs
                    WHERE flow = 'hourly_pipeline' AND started_at > now() - interval '24 hours'
@@ -276,7 +279,8 @@ def run_daily(deps: Deps, *, steps: Steps | None = None) -> dict[str, Any]:
             summary = {"runs": runs, "repull_48h": repull,
                        "dq_pass_rate": round(100 * passed / max(len(dq), 1), 1),
                        "city_aqi_avg": city[0] if city else None,
-                       "max_station_aqi": city[1] if city else None}  # fmt: skip
+                       "max_station_aqi": city[1] if city else None,
+                       "pruned": pruned}  # fmt: skip
             text = (
                 f"daily summary: hourly runs {runs or 'none'}; 48 h re-pull {repull['status']}; "
                 f"DQ {passed}/{len(dq)} passed; "

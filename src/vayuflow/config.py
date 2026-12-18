@@ -6,8 +6,9 @@ Secrets are ``SecretStr`` so they never show up in reprs or logs by accident.
 from __future__ import annotations
 
 from functools import lru_cache
+from urllib.parse import parse_qs, unquote, urlsplit
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,13 +26,17 @@ class Settings(BaseSettings):
     aoi_radius_m: int = Field(default=25_000, le=25_000)  # OpenAQ hard cap
     cpcb_cities: str = "Mumbai"
 
-    # storage
+    # storage. DATABASE_URL (a postgresql://user:pass@host/db?sslmode=require string, as Neon
+    # gives it) overrides the POSTGRES_* fields below; blank = use them.
+    database_url: SecretStr | None = None
     postgres_host: str = "localhost"
     postgres_port: int = 5432
     postgres_db: str = "vayuflow"
     postgres_user: str = "vayuflow"
     postgres_password: SecretStr = SecretStr("change-me")
-    mongo_uri: SecretStr = SecretStr("mongodb://localhost:27017")
+    postgres_sslmode: str = "prefer"  # hosted Postgres (Neon) needs "require"
+    # Blank = no MongoDB: bronze is the Parquet lake alone (the hosted GitHub Actions run)
+    mongo_uri: SecretStr | None = SecretStr("mongodb://localhost:27017")
     mongo_db: str = "vayuflow"
     lake_root: str = "data/lake"
 
@@ -58,6 +63,10 @@ class Settings(BaseSettings):
     kafka_bootstrap: str | None = None  # e.g. localhost:9092 (host) or kafka:19092 (compose)
     kafka_topic_prefix: str = "vayuflow"
 
+    # retention: delete warehouse rows older than this many days in the daily run.
+    # Unset keeps everything (the laptop); the hosted copy uses 60 to fit Neon's free 0.5 GB.
+    retention_days: int | None = None
+
     # runtime
     log_level: str = "INFO"
     use_os_truststore: bool = True
@@ -69,6 +78,10 @@ class Settings(BaseSettings):
         "telegram_chat_id",
         "vercel_token",
         "kafka_bootstrap",
+        "mongo_uri",
+        "retention_days",
+        "database_url",
+        "prefect_api_url",
         mode="before",
     )
     @classmethod
@@ -76,11 +89,27 @@ class Settings(BaseSettings):
         # `KEY=` in .env yields "" - treat as not configured so the source is skipped.
         return None if isinstance(v, str) and not v.strip() else v
 
+    @model_validator(mode="after")
+    def _from_database_url(self) -> Settings:
+        if self.database_url is None:
+            return self
+        u = urlsplit(self.database_url.get_secret_value())
+        if u.scheme not in ("postgres", "postgresql") or not u.hostname:
+            raise ValueError("DATABASE_URL must look like postgresql://user:pass@host/db")
+        self.postgres_host = u.hostname
+        self.postgres_port = u.port or 5432
+        self.postgres_user = unquote(u.username or "")
+        self.postgres_password = SecretStr(unquote(u.password or ""))
+        self.postgres_db = u.path.lstrip("/") or "postgres"
+        self.postgres_sslmode = parse_qs(u.query).get("sslmode", ["require"])[0]
+        return self
+
     @property
     def postgres_dsn(self) -> str:
         return (
             f"host={self.postgres_host} port={self.postgres_port} dbname={self.postgres_db} "
-            f"user={self.postgres_user} password={self.postgres_password.get_secret_value()}"
+            f"user={self.postgres_user} password={self.postgres_password.get_secret_value()} "
+            f"sslmode={self.postgres_sslmode}"
         )
 
     @property

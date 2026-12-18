@@ -134,6 +134,10 @@ WHERE quarantined_at > now() - interval '24 hours' GROUP BY 1, 2 ORDER BY 3 DESC
   `make status-deploy`.
 - **Preview locally:** `make status-preview`, then open http://127.0.0.1:8765.
 - A failed export or deploy only logs a warning. The page never fails a pipeline run.
+- **Hosted copy:** once [hosting](hosting.md) is on, the page is deployed by GitHub Actions.
+  Set `STATUS_EXPORT=false` on the laptop. A hosted run's log is under *Actions → hosted*;
+  a failed run there shows a red cross in the repo and, if Telegram is set, an alert.
+  Re-run one by hand: `gh workflow run hosted.yml -f flow=hourly`.
 
 ## 7. Known environment issues
 

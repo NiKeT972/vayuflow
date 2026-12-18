@@ -14,8 +14,11 @@ from pathlib import Path
 PROJECT_DIR = Path(__file__).resolve().parents[3] / "dbt" / "vayuflow_dbt"
 
 
-def dbt_env(host: str, port: int, user: str, password: str, dbname: str) -> dict[str, str]:
+def dbt_env(
+    host: str, port: int, user: str, password: str, dbname: str, sslmode: str = "prefer"
+) -> dict[str, str]:
     return {
+        "POSTGRES_SSLMODE": sslmode,
         "POSTGRES_HOST": host,
         "POSTGRES_PORT": str(port),
         "POSTGRES_USER": user,

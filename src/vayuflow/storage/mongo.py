@@ -23,6 +23,23 @@ def connect(uri: str, db: str, *, timeout_ms: int = 5000) -> Database[Any]:
     return client[db]
 
 
+class NullSink:
+    """No MongoDB configured: bronze is the Parquet lake alone (the hosted run)."""
+
+    def land(self, page: RawPage, run_id: str, ingested_at: datetime) -> str:
+        return page.request_key
+
+    def count(self, source: str) -> int:
+        return 0
+
+
+def make_sink(uri: Any, db: str) -> MongoSink | NullSink:
+    """A MongoSink for MONGO_URI, or a NullSink when it is blank."""
+    if uri is None or not uri.get_secret_value():
+        return NullSink()
+    return MongoSink(connect(uri.get_secret_value(), db))
+
+
 class MongoSink:
     def __init__(self, db: Database[Any]) -> None:
         self.db = db
