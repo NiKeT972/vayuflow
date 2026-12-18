@@ -5,7 +5,7 @@ PY := .venv/Scripts/python
 endif
 VF := $(PY) -m vayuflow.cli
 
-.PHONY: install up down migrate ingest silver dbt dbt-docs run-hourly run-daily backfill serve probe lint fmt test test-unit
+.PHONY: install up down migrate ingest silver dbt dbt-docs run-hourly run-daily backfill serve bench bench-compare probe lint fmt test test-unit
 
 install:
 	$(PY) -m pip install -e ".[dev]"
@@ -47,6 +47,12 @@ backfill:
 
 serve:
 	$(VF) serve
+
+bench:  ## make bench LABEL=baseline [DBT=1]
+	$(VF) bench --label $(LABEL) $(if $(DBT),--dbt)
+
+bench-compare:  ## make bench-compare A=baseline B=tuned
+	$(VF) bench-compare $(A) $(B)
 
 probe:
 	$(PY) scripts/probe_sources.py

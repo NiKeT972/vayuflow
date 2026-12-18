@@ -9,6 +9,10 @@
                 on {{ this }} (station_key, pollutant, observed_hour, source)",
             "create index if not exists fact_readings_hourly_time_idx
                 on {{ this }} (time_key)",
+            "create index if not exists fact_readings_hourly_pollutant_hour_idx
+                on {{ this }} (pollutant, observed_hour)",
+            "create index if not exists fact_readings_hourly_loaded_at_idx
+                on {{ this }} (loaded_at)",
             "{{ delete_orphans(this, source('silver', 'readings_hourly'),
                 ['station_key', 'pollutant', 'observed_hour', 'source']) }}"
         ]
@@ -33,7 +37,8 @@ select
     r.is_valid_for_aqi,
     r.ingested_at,
     r.run_id,
-    r.loaded_at
+    r.loaded_at,
+    '{{ invocation_id }}'::text as build_id
 from {{ ref('stg_silver__readings') }} as r
 left join {{ ref('dim_station') }} as s
     on s.station_key = r.station_key

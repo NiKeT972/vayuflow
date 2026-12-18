@@ -95,6 +95,27 @@ def cmd_dbt(args: argparse.Namespace) -> int:
     return 0 if run_dbt(args.dbt_args or ["build"], env) else 1
 
 
+def cmd_bench(args: argparse.Namespace) -> int:
+    from vayuflow.bench import run_bench
+    from vayuflow.transform.dbt_runner import dbt_env
+
+    s = get_settings()
+    env = None
+    if args.dbt:
+        env = dbt_env(s.postgres_host, s.postgres_port, s.postgres_user,
+                      s.postgres_password.get_secret_value(), s.postgres_db)  # fmt: skip
+    out = run_bench(s.postgres_dsn, args.label, args.repeats, env)
+    log.info("bench.written", path=str(out))
+    return 0
+
+
+def cmd_bench_compare(args: argparse.Namespace) -> int:
+    from vayuflow.bench import compare
+
+    sys.stdout.write(compare(args.a, args.b) + "\n")
+    return 0
+
+
 def _prefect_env() -> None:
     import os
 
@@ -176,6 +197,16 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("serve", help="serve Prefect deployments with schedules").set_defaults(
         func=cmd_serve
     )
+
+    bn = sub.add_parser("bench", help="time the sql/bench workload; write docs/perf/<label>.json")
+    bn.add_argument("--label", required=True)
+    bn.add_argument("--repeats", type=int, default=7)
+    bn.add_argument("--dbt", action="store_true", help="also time the hourly dbt build path")
+    bn.set_defaults(func=cmd_bench)
+    bc = sub.add_parser("bench-compare", help="markdown table comparing two bench labels")
+    bc.add_argument("a")
+    bc.add_argument("b")
+    bc.set_defaults(func=cmd_bench_compare)
 
     dbt = sub.add_parser("dbt", help="run dbt with credentials from .env (default: build)")
     dbt.add_argument("dbt_args", nargs=argparse.REMAINDER)

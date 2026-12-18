@@ -1,0 +1,194 @@
+{
+  "label": "tuned",
+  "taken_at": "2026-12-17T22:14:07.295586+00:00",
+  "params": {
+    "as_of": "2026-12-17 11:00:00+00:00",
+    "station": "malad-west-mumbai-iitm"
+  },
+  "server": "16.16",
+  "tables": {
+    "silver.readings_hourly": {
+      "rows": 1285951,
+      "total_mb": 492.9
+    },
+    "marts.fact_readings_hourly": {
+      "rows": 1285951,
+      "total_mb": 426.5
+    },
+    "intermediate.int_station_aqi_hourly": {
+      "rows": 153160,
+      "total_mb": 30.2
+    },
+    "marts.agg_station_aqi_daily": {
+      "rows": 11163,
+      "total_mb": 1.1
+    }
+  },
+  "queries": {
+    "q1_status_latest": {
+      "median_ms": 2.0,
+      "p95_ms": 2.19,
+      "samples_ms": [
+        1.8,
+        1.94,
+        1.96,
+        2.0,
+        2.01,
+        2.19,
+        3.41
+      ],
+      "plan": {
+        "execution_ms": 0.11,
+        "planning_ms": 0.06,
+        "rows": 34,
+        "shared_hit": 1,
+        "shared_read": 0,
+        "scans": [
+          "Seq Scan on mv_status_latest_aqi"
+        ],
+        "partitions_scanned": 1
+      },
+      "description": "Status page: latest AQI for every station (read on every page load)."
+    },
+    "q2_station_trend_30d": {
+      "median_ms": 4.3,
+      "p95_ms": 4.78,
+      "samples_ms": [
+        3.88,
+        3.92,
+        3.96,
+        4.3,
+        4.46,
+        4.78,
+        6.21
+      ],
+      "plan": {
+        "execution_ms": 0.85,
+        "planning_ms": 0.19,
+        "rows": 609,
+        "shared_hit": 43,
+        "shared_read": 0,
+        "scans": [
+          "Bitmap Heap Scan on fact_readings_hourly",
+          "Bitmap Index Scan (fact_readings_hourly_nk)"
+        ],
+        "partitions_scanned": 1
+      },
+      "description": "Station drill-down: one station's hourly PM2.5 for the last 30 days, every source."
+    },
+    "q3_city_daily_year": {
+      "median_ms": 11.82,
+      "p95_ms": 12.25,
+      "samples_ms": [
+        10.15,
+        11.43,
+        11.46,
+        11.82,
+        12.04,
+        12.25,
+        13.05
+      ],
+      "plan": {
+        "execution_ms": 11.92,
+        "planning_ms": 0.13,
+        "rows": 355,
+        "shared_hit": 139,
+        "shared_read": 0,
+        "scans": [
+          "Seq Scan on agg_station_aqi_daily"
+        ],
+        "partitions_scanned": 1
+      },
+      "description": "City trend: daily mean and worst station AQI across Mumbai for the past year."
+    },
+    "q4_worst_hours_90d": {
+      "median_ms": 138.9,
+      "p95_ms": 145.82,
+      "samples_ms": [
+        137.25,
+        137.63,
+        137.74,
+        138.9,
+        142.54,
+        145.82,
+        154.99
+      ],
+      "plan": {
+        "execution_ms": 160.01,
+        "planning_ms": 0.21,
+        "rows": 170,
+        "shared_hit": 1861,
+        "shared_read": 0,
+        "scans": [
+          "Bitmap Heap Scan on fact_readings_hourly",
+          "Bitmap Index Scan (fact_readings_hourly_pollutant_hour_idx)",
+          "Subquery Scan"
+        ],
+        "partitions_scanned": 1
+      },
+      "description": "Analyst query: each station's 5 worst PM2.5 hours in the last 90 days."
+    },
+    "q5_dq_completeness": {
+      "median_ms": 36.11,
+      "p95_ms": 38.55,
+      "samples_ms": [
+        35.28,
+        35.76,
+        35.92,
+        36.11,
+        37.45,
+        38.55,
+        39.12
+      ],
+      "plan": {
+        "execution_ms": 38.58,
+        "planning_ms": 0.85,
+        "rows": 1,
+        "shared_hit": 622,
+        "shared_read": 0,
+        "scans": [
+          "Index Only Scan on readings_hourly (readings_hourly_hour_cov_idx)"
+        ],
+        "partitions_scanned": 2
+      },
+      "description": "Hourly DQ check (runs every hour): percent of expected station-hours present in the last 24 h."
+    },
+    "q6_silver_history_window": {
+      "median_ms": 31.41,
+      "p95_ms": 33.12,
+      "samples_ms": [
+        23.72,
+        27.06,
+        29.41,
+        31.41,
+        31.78,
+        33.12,
+        33.4
+      ],
+      "plan": {
+        "execution_ms": 3.69,
+        "planning_ms": 0.35,
+        "rows": 5383,
+        "shared_hit": 3759,
+        "shared_read": 0,
+        "scans": [
+          "Index Scan on readings_hourly (readings_hourly_hour_cov_idx)"
+        ],
+        "partitions_scanned": 1
+      },
+      "description": "Silver job (runs every hour): trailing history for stuck/spike flags."
+    }
+  },
+  "dbt_hourly_path": {
+    "select": "run --select fact_readings_hourly int_station_aqi_hourly+",
+    "seconds": 43.2,
+    "ok": true,
+    "models": {
+      "fact_readings_hourly": 4.4,
+      "int_station_aqi_hourly": 2.4,
+      "agg_city_aqi_hourly": 1.1,
+      "mv_status_latest_aqi": 1.1,
+      "fact_aqi_crosscheck": 0.9
+    }
+  }
+}
