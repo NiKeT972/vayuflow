@@ -10,7 +10,8 @@ observability.
 - **12 months of real data:** 1.29 M hourly readings from 34 stations.
 - **Tuning:** the hourly dbt models dropped from **45 s to 10 s** (4.6x) after making the AQI
   model incremental ([case study](docs/performance_tuning.md)).
-- **Status page:** live AQI, source health and DQ results, served as a static page on Vercel.
+- **Status page:** [vayuflow.vercel.app](https://vayuflow.vercel.app) shows live AQI, source
+  health and DQ results, served as a static page on Vercel.
 
 ## Architecture
 

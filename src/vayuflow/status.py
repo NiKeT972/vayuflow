@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from datetime import UTC, datetime
@@ -122,6 +123,7 @@ def deploy(token: str, site_dir: Path = OUT_PATH.parents[1]) -> bool:
         tail = proc.stderr.replace(token, "***")[-400:]
         log.warning("status.deploy_failed", returncode=proc.returncode, stderr=tail)
         return False
-    url = next((w for w in proc.stdout.split() if w.startswith("https://")), None)
+    m = re.search(r"https://[\w.-]+\.vercel\.app", proc.stdout + proc.stderr)
+    url = m.group(0) if m else None
     log.info("status.deployed", url=url)
     return True

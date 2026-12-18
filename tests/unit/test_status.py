@@ -33,7 +33,7 @@ def test_deploy_failure_redacts_token(monkeypatch, tmp_path):
 def test_deploy_reports_url(monkeypatch, tmp_path):
     monkeypatch.setattr(status.shutil, "which", lambda _: "npx")
     monkeypatch.setattr(status.subprocess, "run", lambda argv, **kw: subprocess.CompletedProcess(
-        argv, 0, "Production: https://vayuflow.vercel.app [2s]\n", ""))  # fmt: skip
+        argv, 0, "Aliased: \"https://vayuflow.vercel.app\" [2s]\n", ""))  # fmt: skip
     with capture_logs() as logs:
         assert status.deploy("t", tmp_path) is True
     assert logs[-1]["url"] == "https://vayuflow.vercel.app"
