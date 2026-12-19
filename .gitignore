@@ -42,8 +42,6 @@ dbt/vayuflow_dbt/.user.yml
 # status page snapshot (exported hourly, published to Vercel, not versioned)
 status-page/public/status.json
 
-# local Claude/editor tooling
-.claude/
 
 # warehouse dumps (pg-backup service)
 backups/
