@@ -6,7 +6,7 @@ free services, so the [status page](https://vayuflow.vercel.app) stays current:
 | Part | Laptop | Hosted |
 |---|---|---|
 | Scheduler | Prefect server (`vayuflow serve`) | GitHub Actions cron, Prefect in-process |
-| Warehouse | Postgres in Docker, full history | [Neon](https://neon.tech) free Postgres, last 60 days |
+| Warehouse | Postgres in Docker, full history | [Supabase](https://supabase.com) free Postgres (Mumbai), last 60 days |
 | Bronze | MongoDB + Parquet lake | Parquet lake, kept 7 days as a run artifact |
 | Status page | `status-export --deploy` | Same command, after every run |
 
@@ -23,8 +23,8 @@ Both run the same code and CLI. The workflow is
 ## Why these choices
 
 - **Free:** Actions minutes are unlimited on a public repo; a run takes 5-7 minutes, almost all
-  of it waiting on OpenAQ's rate limit. Neon's free tier gives 0.5 GB and scales to zero
-  between runs.
+  of it waiting on OpenAQ's rate limit. Supabase's free tier gives a 0.5 GB Postgres in Mumbai. Free
+  projects pause after a week without activity; hourly writes keep it awake.
 - **60-day retention:** a year of the warehouse is about 1 GB. Sixty days is about 170 MB,
   leaving room for indexes and growth. The laptop keeps the full history for backfills and
   benchmarks. `retention.prune` refuses less than 2 days, so it never deletes what the
@@ -38,10 +38,11 @@ Both run the same code and CLI. The workflow is
 
 ## Setting it up
 
-1. Create a free Neon project (region **AWS Singapore**, closest to Mumbai). Copy the
-   connection string with **connection pooling off**; dbt and migrations need a direct
-   connection.
-2. From the repo root, copy the keys from `.env` into GitHub secrets, paste the Neon string
+1. Create a free Supabase project (region **South Asia (Mumbai)**, Data API off). Under
+   **Connect**, copy the **Session pooler** string (port 5432) and put the password in.
+   Supabase's direct connection is IPv6-only, which GitHub's runners can't reach, and the
+   transaction pooler (port 6543) breaks the prepared statements psycopg and dbt use.
+2. From the repo root, copy the keys from `.env` into GitHub secrets, paste the Supabase string
    when asked, and switch the workflow on:
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\hosted-setup.ps1

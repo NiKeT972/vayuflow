@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     aoi_radius_m: int = Field(default=25_000, le=25_000)  # OpenAQ hard cap
     cpcb_cities: str = "Mumbai"
 
-    # storage. DATABASE_URL (a postgresql://user:pass@host/db?sslmode=require string, as Neon
+    # storage. DATABASE_URL (a postgresql://user:pass@host/db?sslmode=require string, as Supabase
     # gives it) overrides the POSTGRES_* fields below; blank = use them.
     database_url: SecretStr | None = None
     postgres_host: str = "localhost"
@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     postgres_db: str = "vayuflow"
     postgres_user: str = "vayuflow"
     postgres_password: SecretStr = SecretStr("change-me")
-    postgres_sslmode: str = "prefer"  # hosted Postgres (Neon) needs "require"
+    postgres_sslmode: str = "prefer"  # hosted Postgres (Supabase) needs "require"
     # Blank = no MongoDB: bronze is the Parquet lake alone (the hosted GitHub Actions run)
     mongo_uri: SecretStr | None = SecretStr("mongodb://localhost:27017")
     mongo_db: str = "vayuflow"
@@ -64,7 +64,7 @@ class Settings(BaseSettings):
     kafka_topic_prefix: str = "vayuflow"
 
     # retention: delete warehouse rows older than this many days in the daily run.
-    # Unset keeps everything (the laptop); the hosted copy uses 60 to fit Neon's free 0.5 GB.
+    # Unset keeps everything (the laptop); the hosted copy uses 60 to fit Supabase's free 0.5 GB.
     retention_days: int | None = None
 
     # runtime

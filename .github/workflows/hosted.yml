@@ -1,4 +1,4 @@
-# Always-on copy of the pipeline: GitHub's scheduler + Neon's free Postgres + Vercel.
+# Always-on copy of the pipeline: GitHub's scheduler + Supabase's free Postgres + Vercel.
 # Runs the same CLI as the laptop. Off until the repository variable HOSTED_ENABLED is
 # "true" (Settings > Secrets and variables > Actions > Variables), so forks stay quiet.
 # Setup and trade-offs: docs/hosting.md.
@@ -42,7 +42,7 @@ jobs:
       MONGO_URI: ""            # bronze is the Parquet lake alone; kept below as an artifact
       PREFECT_API_URL: ""      # no Prefect server: flows run in-process
       PREFECT_SERVER_ANALYTICS_ENABLED: "false"
-      RETENTION_DAYS: "60"     # Neon's free tier is 0.5 GB
+      RETENTION_DAYS: "60"     # Supabase's free tier is 0.5 GB
       USE_OS_TRUSTSTORE: "false"
     steps:
       - uses: actions/checkout@v4

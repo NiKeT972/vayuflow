@@ -1,5 +1,5 @@
 # Copies the hosted run's secrets from .env into this repo's GitHub Actions secrets, asks
-# for the Neon connection string, and switches the hosted workflow on.
+# for the Supabase connection string, and switches the hosted workflow on.
 # Values go from your machine to GitHub through stdin: never printed, never on a command line.
 # Run from the repo root:  powershell -ExecutionPolicy Bypass -File scripts\hosted-setup.ps1
 $ErrorActionPreference = "Stop"
@@ -31,7 +31,7 @@ foreach ($name in "OPENAQ_API_KEY", "DATA_GOV_IN_API_KEY", "VERCEL_TOKEN",
     else { Write-Host "  skipped $name (blank in .env)" }
 }
 
-$secure = Read-Host "Paste the Neon connection string (postgresql://...)" -AsSecureString
+$secure = Read-Host "Paste the Supabase connection string (postgresql://...)" -AsSecureString
 $url = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
     [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
 if ($url -notmatch '^postgres(ql)?://') { throw "That doesn't look like a postgresql:// URL." }

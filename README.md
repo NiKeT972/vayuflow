@@ -12,7 +12,7 @@ observability.
   model incremental ([case study](docs/performance_tuning.md)).
 - **Status page:** [vayuflow.vercel.app](https://vayuflow.vercel.app) shows live AQI, source
   health and DQ results, served as a static page on Vercel. It stays live without my laptop:
-  GitHub Actions runs the pipeline hourly against a free Neon Postgres
+  GitHub Actions runs the pipeline hourly against a free Supabase Postgres in Mumbai
   ([how it's hosted](docs/hosting.md)).
 
 ## Architecture

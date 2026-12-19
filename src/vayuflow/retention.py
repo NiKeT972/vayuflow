@@ -1,6 +1,6 @@
 """Delete warehouse rows older than RETENTION_DAYS.
 
-Only the hosted copy sets it, to stay inside Neon's free 0.5 GB; the laptop keeps the full
+Only the hosted copy sets it, to stay inside Supabase's free 0.5 GB; the laptop keeps the full
 history. Deleting a pipeline run cascades to its source-health, DQ and reconciliation rows.
 dbt rebuilds the daily aggregates from what remains, so nothing downstream goes stale.
 """
